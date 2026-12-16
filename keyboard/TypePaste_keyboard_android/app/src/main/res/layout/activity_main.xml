@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:background="#F4F7FB">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="TypePaste" android:textColor="#123B5D" android:textSize="28sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="لوحة مفاتيح عربية وإنجليزية" android:textColor="#168A83" android:textSize="16sp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:text="التثبيت والترخيص" android:textColor="#123B5D" android:textSize="18sp" android:textStyle="bold" />
+        <TextView android:id="@+id/device_id_value" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:padding="12dp" android:background="#E6EDF4"
+            android:textIsSelectable="true" android:textDirection="ltr" android:textColor="#29465B" android:textSize="13sp" />
+        <Button android:id="@+id/btn_copy_device_id" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="نسخ معرّف التثبيت" />
+        <EditText android:id="@+id/license_input" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:hint="أدخل رمز التفعيل المرسل إليك" android:inputType="textCapCharacters"
+            android:singleLine="true" android:textDirection="ltr" />
+        <Button android:id="@+id/btn_apply_license" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="تفعيل / التحقق من الترخيص" />
+        <TextView android:id="@+id/license_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:padding="12dp" android:background="#EAF4F1"
+            android:text="جارٍ التحقق من الترخيص…" android:textColor="#24463E" android:textSize="14sp" />
+        <Button android:id="@+id/btn_clear_license" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="مسح بيانات التفعيل من هذا الهاتف" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="إعداد لوحة المفاتيح" android:textColor="#123B5D" android:textSize="18sp" android:textStyle="bold" />
+        <Button android:id="@+id/btn_enable_ime" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="تفعيل TypePaste من إعدادات النظام" />
+        <Button android:id="@+id/btn_pick_ime" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="اختيار TypePaste كلوحة مفاتيح (الافتراضية)" />
+        <TextView android:id="@+id/ime_status_enabled" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:padding="12dp" android:background="#E6EDF4"
+            android:text="جارٍ التحقق…" android:textColor="#29465B" android:textSize="14sp" />
+        <TextView android:id="@+id/ime_status_current" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:padding="12dp" android:background="#E6EDF4"
+            android:text="جارٍ التحقق…" android:textColor="#29465B" android:textSize="14sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:padding="12dp" android:background="#FFF8E6"
+            android:text="خطوات التفعيل:\n1) اضغط «تفعيل TypePaste من إعدادات النظام» وفعّل المفتاح.\n2) اضغط «اختيار TypePaste» واقبل رسالة النظام.\n3) افتح أي تطبيق كتابة — ستظهر لوحة TypePaste.\nملاحظة: لن نغيّر لوحتك الافتراضية سراً؛ الاختيار دائماً من قِبلك عبر إعدادات النظام."
+            android:textColor="#7A5B18" android:textSize="13sp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="التفضيلات" android:textColor="#123B5D" android:textSize="18sp" android:textStyle="bold" />
+        <CheckBox android:id="@+id/pref_suggestions" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="اقتراحات محلية أثناء الكتابة" />
+        <CheckBox android:id="@+id/pref_dark" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="المظهر الداكن" />
+        <CheckBox android:id="@+id/pref_one_hand" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="وضع الاستخدام بيد واحدة" />
+        <CheckBox android:id="@+id/pref_haptic" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="اهتزاز خفيف عند الضغط" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:text="تعمل اقتراحات الكلمات محلياً على الجهاز. النص المكتوب لا يُرسل إلى خادم التراخيص. يتطلب تفعيل الترخيص اتصالاً بالإنترنت؛ لا يمكن لتطبيق لوحة المفاتيح إصدار الرموز أو إلغاءها." android:textColor="#607482" android:textSize="13sp" />
+    </LinearLayout>
+</ScrollView>

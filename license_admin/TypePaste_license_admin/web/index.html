@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>TypePaste — إدارة التراخيص</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><div><p class="eyebrow">TYPEPASTE · ADMIN</p><h1>إدارة التراخيص</h1><p class="muted">لوحة إدارية مستقلة — لا تُضمّن داخل تطبيق لوحة المفاتيح</p></div><button id="logout" class="quiet hidden">تسجيل الخروج</button></header>
+    <div id="notice" class="notice hidden" role="status"></div>
+    <section id="loginCard" class="card login">
+      <h2>دخول المسؤول</h2><p class="muted">تسجيل الدخول بحساب مسؤول مُصرّح به في إعدادات الخادم.</p>
+      <label>البريد الإلكتروني<input id="email" type="email" autocomplete="username" required></label>
+      <label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label>
+      <button id="login" class="primary">تسجيل الدخول</button>
+    </section>
+    <div id="dashboard" class="hidden">
+      <section class="card">
+        <div class="section-head"><div><p class="eyebrow">NEW LICENSE</p><h2>إصدار رمز جديد</h2></div><span class="secure">الرمز يُعرض مرة واحدة</span></div>
+        <div class="grid">
+          <label class="wide">Device ID الخاص بالعميل<input id="deviceId" autocomplete="off" placeholder="ألصق معرّف التثبيت الذي أرسله العميل"></label>
+          <label>اسم العميل (اختياري)<input id="issuedTo" autocomplete="off"></label>
+          <label>مدة الترخيص<select id="duration"><option value="day">يوم واحد — 24 ساعة من التفعيل</option><option value="month">شهر تقويمي</option><option value="year">سنة تقويمية</option><option value="lifetime">مدى الحياة</option></select></label>
+          <label>الحزم المسموحة<input id="packages" value="*" placeholder="* أو com.example.app, …"></label>
+          <label>الحد الأقصى للأحرف<input id="maxChars" type="number" min="1" max="1000000" value="50000"></label>
+        </div>
+        <button id="issue" class="primary">إنشاء رمز التفعيل</button>
+        <div id="issuedResult" class="issued hidden"><div><strong>انسخ الرمز وأرسله للعميل الآن</strong><p class="muted">لن يخزّن الخادم الرمز بصيغته المقروءة ولن يعرضه مرة أخرى.</p><code id="issuedCode"></code></div><button id="copyCode" class="secondary">نسخ الرمز</button></div>
+      </section>
+      <section class="card">
+        <div class="section-head"><div><p class="eyebrow">LICENSE REGISTER</p><h2>سجل التراخيص</h2></div><button id="reload" class="secondary">تحديث السجل</button></div>
+        <div class="search-row"><input id="search" placeholder="ابحث بمعرّف الجهاز أو الصق الرمز كاملاً"><button id="searchBtn" class="secondary">بحث</button><button id="clearSearch" class="quiet">عرض الكل</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Device ID</th><th>العميل</th><th>المدة</th><th>الحالة</th><th>تاريخ الإصدار</th><th>تاريخ الانتهاء</th><th>الرمز</th><th>إجراء</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">سجّل الدخول لعرض السجل.</td></tr></tbody></table></div>
+      </section>
+    </div>
+    <footer>لا تخزن لوحة الإدارة النصوص المكتوبة في لوحة المفاتيح. لا تضع مفتاح service_role أو أي سر خاص في المتصفح.</footer>
+  </main>
+  <script src="config.js"></script><script src="app.js"></script>
+</body>
+</html>

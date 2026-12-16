@@ -1,0 +1,4 @@
+project_id = "typepaste-license-admin"
+
+[functions.license-gateway]
+verify_jwt = false
