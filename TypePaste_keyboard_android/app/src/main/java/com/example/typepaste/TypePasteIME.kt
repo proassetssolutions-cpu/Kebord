@@ -61,6 +61,7 @@ class TypePasteIME : InputMethodService() {
         "ا" to listOf("أ", "إ", "آ", "ٱ", "اَ", "اُ", "اِ", "اّ"),
         "ه" to listOf("ة", "هَ", "هُ", "هِ", "هّ"), "ي" to listOf("ى", "ئ", "يَ", "يُ", "يِ"),
         "و" to listOf("ؤ", "وَ", "وُ", "وِ"), "ء" to listOf("أ", "إ", "ؤ", "ئ"),
+        "د" to listOf("ذ", "دَ", "دُ", "دِ"),
         "a" to listOf("á", "à", "ä", "â", "æ"), "e" to listOf("é", "è", "ë", "ê"),
         "i" to listOf("í", "ì", "ï", "î"), "o" to listOf("ó", "ò", "ö", "ô", "ø"), "u" to listOf("ú", "ù", "ü", "û")
     )
@@ -164,7 +165,7 @@ class TypePasteIME : InputMethodService() {
             arabic -> listOf(
                 "ضصثقفغعهخحجد".map { it.toString() },
                 "شسيبلاتنمكط".map { it.toString() },
-                listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ")
+                listOf("ئ", "ء", "ؤ", "ر", "ذ", "لا", "ى", "ة", "و", "ز", "ظ")
             )
             else -> {
                 val f = if (shifted) "QWERTYUIOP" else "qwertyuiop"
