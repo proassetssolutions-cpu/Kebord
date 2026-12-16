@@ -1,5 +1,6 @@
 package com.smartstudy.keyboard.ime
 
+import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Typeface
 import android.inputmethodservice.InputMethodService
@@ -89,11 +90,13 @@ class SmartImeService : InputMethodService(), KeyboardView.Listener {
             setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
         }
         clipBtn = tool("📋 الحافظة")
+        val pasteBtn = tool("📥 لصق")
         langBtn = tool("EN ⇄ ع")
         val settingsBtn = tool("⚙")
         settingsBtn.setOnClickListener { openManager() }
         statusText = tool("").apply { gravity = Gravity.START; setTextColor(0xFF9AA2C8.toInt()) }
         tools.addView(clipBtn)
+        tools.addView(pasteBtn)
         tools.addView(langBtn)
         tools.addView(settingsBtn)
         tools.addView(statusText, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
@@ -146,9 +149,11 @@ class SmartImeService : InputMethodService(), KeyboardView.Listener {
             textSize = 12f
             text = "🔍 اكتب للبحث داخل المحفوظات"
         }
+        val saveClipBtn = tool("➕ حفظ الحالي")
         val clearFilter = tool("✕ مسح البحث")
         val closeClip = tool("▲ إغلاق")
         filterRow.addView(filterText, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        filterRow.addView(saveClipBtn)
         filterRow.addView(clearFilter)
         filterRow.addView(closeClip)
         clipPanel.addView(filterRow)
@@ -181,6 +186,8 @@ class SmartImeService : InputMethodService(), KeyboardView.Listener {
             filterText.text = "🔍 اكتب للبحث داخل المحفوظات"
             refreshClips()
         }
+        pasteBtn.setOnClickListener { pasteFromSystem() }
+        saveClipBtn.setOnClickListener { saveSystemClip() }
         closeClip.setOnClickListener { toggleClipPanel() }
 
         // ---- keyboard ----
@@ -321,6 +328,45 @@ class SmartImeService : InputMethodService(), KeyboardView.Listener {
         scope.launch {
             val items = repo.observeClips(filterQuery).first()
             clipAdapter.submit(items)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun systemClipText(): String? {
+        val cm = getSystemService(ClipboardManager::class.java) ?: return null
+        val clip = cm.primaryClip ?: return null
+        if (clip.itemCount == 0) return null
+        val item = clip.getItemAt(0)
+        val text = item.text?.toString() ?: item.coerceToText(this)?.toString()
+        return if (text.isNullOrBlank()) null else text
+    }
+
+    private fun pasteFromSystem() {
+        val ic = currentInputConnection
+        if (ic == null) {
+            statusText.text = "⚠ لا توجد خانة كتابة نشطة"
+            return
+        }
+        val text = systemClipText()
+        if (text == null) {
+            statusText.text = "⚠ الحافظة فارغة — انسخ نصاً أولاً"
+            return
+        }
+        val ok = ic.commitText(text, 1)
+        statusText.text = if (ok) "✓ تم اللصق (بكتابة مباشرة — يعمل حتى حيث يُمنع اللصق)"
+            else "⚠ هذا الحقل يرفض الإدخال"
+    }
+
+    private fun saveSystemClip() {
+        val text = systemClipText()
+        if (text == null) {
+            statusText.text = "⚠ الحافظة فارغة — انسخ نصاً أولاً"
+            return
+        }
+        scope.launch {
+            repo.save(content = text)
+            refreshClips()
+            statusText.text = "✓ تم الحفظ في المحفوظات"
         }
     }
 
