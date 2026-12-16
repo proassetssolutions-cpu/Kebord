@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولّد أكواد الترخيص — TypePaste</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; background: #0B1220; color: #ECEFF8; min-height: 100vh; padding: 24px 12px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 26px; margin-bottom: 6px; }
+  h1 span { color: #14B8A6; }
+  .sub { color: #94A3B8; margin-bottom: 22px; font-size: 14px; }
+  .card { background: #111827; border: 1px solid #1F2A3D; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 16px; color: #14B8A6; margin-bottom: 14px; }
+  label { display: block; font-size: 13px; color: #93C5D6; margin: 12px 0 6px; }
+  input, select, textarea { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid #263449;
+    background: #0F172A; color: #F8FAFC; font-size: 15px; outline: none; }
+  input:focus, select:focus { border-color: #14B8A6; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .row > div { flex: 1; min-width: 180px; }
+  button { cursor: pointer; border: 0; border-radius: 12px; padding: 13px 22px; font-size: 15px; font-weight: 700;
+    transition: transform .12s ease, opacity .12s ease; }
+  button:active { transform: scale(.96); }
+  .btn-main { background: #14B8A6; color: #04222B; width: 100%; margin-top: 18px; }
+  .btn-copy { background: #263449; color: #F8FAFC; padding: 9px 16px; font-size: 13px; }
+  .btn-copy.ok { background: #14B8A6; color: #04222B; }
+  .out { background: #0F172A; border: 1px dashed #263449; border-radius: 12px; padding: 14px; margin-top: 12px; }
+  .code-box { font-family: "Consolas", "Courier New", monospace; font-size: 20px; letter-spacing: 1px;
+    color: #F8FAFC; background: #14213A; border: 1px solid #14B8A6; border-radius: 10px; padding: 14px;
+    text-align: center; direction: ltr; word-break: break-all; }
+  .hash { font-family: monospace; font-size: 11px; color: #94A3B8; direction: ltr; text-align: left; word-break: break-all; }
+  pre.sql { font-family: "Consolas", monospace; font-size: 12px; direction: ltr; text-align: left; white-space: pre-wrap;
+    word-break: break-all; color: #B7E3DD; background: #0B1220; padding: 12px; border-radius: 10px; max-height: 260px; overflow: auto; }
+  .hint { font-size: 12px; color: #62788A; margin-top: 8px; line-height: 1.9; }
+  .steps { display: flex; gap: 10px; flex-wrap: wrap; }
+  .step { flex: 1; min-width: 220px; background: #0F172A; border-radius: 12px; padding: 14px; font-size: 13px; line-height: 2; }
+  .step b { color: #14B8A6; }
+  .badge { display: inline-block; background: #14213A; color: #93C5D6; border-radius: 8px; padding: 3px 10px; font-size: 12px; margin: 4px 4px 0 0; }
+  a { color: #38BDF8; }
+  .warn { background: #2A1E0B; border: 1px solid #7A5B18; color: #F5D89A; border-radius: 12px; padding: 14px; font-size: 13px; line-height: 2; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎟️ مولّد أكواد الترخيص — <span>TypePaste</span></h1>
+  <div class="sub">أداة مستقلة تعمل داخل متصفحك — لا ترسل أي بيانات إلى أي مكان، ولا تحتوي أي مفاتيح سرية.</div>
+
+  <div class="warn">
+    ⚠️ <b>قواعد الخادم (يجب مراعاتها):</b>
+    <span class="badge">الرمز يبدأ بـ TP-</span>
+    <span class="badge">٢٠ حرفاً فأكثر</span>
+    <span class="badge">أحرف لاتينية وأرقام و - و _ فقط</span>
+    <span class="badge">كل رمز مرتبط بجهاز واحد</span>
+  </div>
+
+  <div class="card">
+    <h2>١) بيانات الترخيص</h2>
+    <label>Device ID (من شاشة تطبيق TypePaste)</label>
+    <input id="device" dir="ltr" placeholder="مثال: b9ae7bc0-1265-4a56-9ca0-710ae0d20d1a">
+    <div class="row">
+      <div>
+        <label>المدة</label>
+        <select id="duration">
+          <option value="day">يوم (٢٤ ساعة)</option>
+          <option value="month">شهر</option>
+          <option value="year">سنة</option>
+          <option value="lifetime" selected>مدى الحياة</option>
+        </select>
+      </div>
+      <div>
+        <label>اسم العميل (اختياري)</label>
+        <input id="issuedTo" placeholder="مثال: أبو علي الرازحي">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>الحد الأقصى للأحرف</label>
+        <input id="maxChars" type="number" value="50000" min="1" max="1000000">
+      </div>
+      <div>
+        <label>الحزم المسموحة (افصل بفاصلة)</label>
+        <input id="packages" dir="ltr" value="*" placeholder="* أو com.app1,com.app2">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label>نمط الرمز</label>
+        <select id="style">
+          <option value="readable" selected>مقروء (TP-XXXX-XXXX-XXXX-XXXX)</option>
+          <option value="strong">قوي طويل (مثل رموز الخادم)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-main" onclick="generate()">⚡ توليد الرمز وأمر SQL</button>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none">
+    <h2>٢) الرمز الناتج</h2>
+    <div class="code-box" id="codeOut"></div>
+    <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap">
+      <button class="btn-copy" onclick="copyText(document.getElementById('codeOut').innerText, this)">📋 نسخ الرمز</button>
+      <span class="hint" style="margin:0">أرسله للعميل على قناة خاصة — يُظهر مرة واحدة.</span>
+    </div>
+    <div class="out">
+      <div class="hash">SHA-256: <span id="hashOut"></span></div>
+    </div>
+
+    <h2 style="margin-top:18px">٣) أمر SQL — انسخه إلى <a href="https://supabase.com/dashboard/project/tlrgbbewasdimztgtctj/sql" target="_blank">SQL Editor</a> ونفّذه</h2>
+    <pre class="sql" id="sqlOut"></pre>
+    <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap">
+      <button class="btn-copy" onclick="copyText(document.getElementById('sqlOut').innerText, this)">📋 نسخ أمر SQL</button>
+      <button class="btn-copy" onclick="copyRevoke(this)">🗑️ نسخ أمر إلغاء (revoke)</button>
+    </div>
+    <div class="hint">
+      بعدها يفعّل العميل الرمز من داخل تطبيق TypePaste (يتطلب اتصالاً بالخادم مرة واحدة).<br>
+      التحقق من التفعيل يعمل تلقائياً — لا تُنشئ رمزين نشطين للجهاز نفسه.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>خطوات سريعة</h2>
+    <div class="steps">
+      <div class="step"><b>١.</b> الصق Device ID الذي يرسله العميل.</div>
+      <div class="step"><b>٢.</b> اضغط توليد ← انسخ أمر SQL ونفّذه في Supabase.</div>
+      <div class="step"><b>٣.</b> انسخ الرمز وأرسله للعميل.</div>
+    </div>
+    <div class="hint">
+      🔒 الأمان: هذه الصفحة تحسب البصمة (SHA-256) محلياً — قاعدة البيانات لا تُخزّن الرمز نفسه أبداً، بل بصمته فقط.
+      لا تضع مفتاح service_role في أي صفحة عامة. لإدارة متقدمة (قائمة/بحث/إلغاء عبر واجهة)، استخدم لوحة الإدارة في <b>TypePaste_license_admin/web</b>.
+    </div>
+  </div>
+</div>
+
+<script>
+/* SHA-256 pure JS — works offline / file:// (crypto.subtle is blocked there) */
+function sha256(ascii) {
+  function rightRotate(value, amount) { return (value>>>amount) | (value<<(32-amount)); }
+  var mathPow = Math.pow, maxWord = mathPow(2, 32), lengthProperty = 'length', i, j, result = '';
+  var words = [], asciiBitLength = ascii[lengthProperty]*8;
+  var hash = sha256.h = sha256.h || [], k = sha256.k = sha256.k || [], primeCounter = k[lengthProperty];
+  var isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, .5)*maxWord)|0;
+      k[primeCounter++] = (mathPow(candidate, 1/3)*maxWord)|0;
+    }
+  }
+  ascii += '\x80';
+  while (ascii[lengthProperty]%64 - 56) ascii += '\x00';
+  for (i = 0; i < ascii[lengthProperty]; i++) {
+    j = ascii.charCodeAt(i);
+    if (j>>8) return; // ASCII only for our codes
+    words[i>>2] |= j << ((3-i)%4)*8;
+  }
+  words[words[lengthProperty]] = ((asciiBitLength/maxWord)|0);
+  words[words[lengthProperty]] = (asciiBitLength);
+  for (j = 0; j < words[lengthProperty];) {
+    var w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i-15], w2 = w[i-2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+        + ((e&hash[5])^((~e)&hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i-16]
+            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15>>>3))
+            + w[i-7]
+            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2>>>10))
+          )|0
+        );
+      var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+        + ((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash = [(temp1 + temp2)|0].concat(hash);
+      hash[4] = (hash[4] + temp1)|0;
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i])|0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i]>>(j*8))&255;
+      result += ((b < 16) ? 0 : '') + b.toString(16);
+    }
+  }
+  return result;
+}
+
+function makeCode(style) {
+  const bytes = new Uint8Array(32);
+  (self.crypto || window.crypto).getRandomValues(bytes);
+  if (style === 'strong') {
+    let raw = '';
+    for (const b of bytes) raw += String.fromCharCode(b);
+    return 'TP-' + btoa(raw).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'').toUpperCase();
+  }
+  const hex = Array.from(bytes).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  return 'TP-' + hex.slice(0,4) + '-' + hex.slice(4,8) + '-' + hex.slice(8,12) + '-' + hex.slice(12,16);
+}
+
+let lastCode = '';
+function generate() {
+  const device = document.getElementById('device').value.trim();
+  if (device.length < 16 || device.length > 128) { alert('أدخل Device ID صالحاً (١٦ حرفاً فأكثر) — انسخه من شاشة التطبيق.'); return; }
+  const duration = document.getElementById('duration').value;
+  const issuedTo = document.getElementById('issuedTo').value.trim().slice(0,120);
+  const maxChars = Math.max(1, Math.min(1000000, parseInt(document.getElementById('maxChars').value) || 50000));
+  const pkgs = document.getElementById('packages').value.split(',').map(s => s.trim()).filter(Boolean);
+  const packages = pkgs.length ? pkgs : ['*'];
+  const style = document.getElementById('style').value;
+
+  const code = makeCode(style);
+  lastCode = code;
+  const hash = sha256(code);
+  const hint = code.slice(0,8) + '...' + code.slice(-4);
+  const esc = s => String(s).replace(/'/g, "''");
+
+  const sql =
+`-- ترخيص جديد للجهاز: ${esc(device)}
+insert into public.licenses
+  (code_hash, code_hint, device_id, issued_to, duration, status,
+   allowed_packages, modes, allow_clipboard, max_chars, issued_by)
+values
+  ('${hash}', '${hint}', '${esc(device)}',
+   '${esc(issuedTo)}', '${duration}', 'issued',
+   array[${packages.map(p => `'${esc(p)}'`).join(',')}]::text[],
+   array['FAST','HUMAN','SLOW']::text[], true, ${maxChars},
+   gen_random_uuid());`;
+
+  document.getElementById('codeOut').innerText = code;
+  document.getElementById('hashOut').innerText = hash;
+  document.getElementById('sqlOut').innerText = sql;
+  document.getElementById('resultCard').style.display = 'block';
+  document.getElementById('resultCard').scrollIntoView({behavior:'smooth'});
+}
+
+function copyRevoke(btn) {
+  const device = document.getElementById('device').value.trim();
+  const sql = `-- إلغاء كل تراخيص هذا الجهاز\nupdate public.licenses set status='revoked', revoked_at=now(), updated_at=now()\nwhere device_id='${device.replace(/'/g,"''")}' and status <> 'revoked';`;
+  copyText(sql, btn);
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.innerText;
+    btn.classList.add('ok'); btn.innerText = '✓ تم النسخ';
+    setTimeout(() => { btn.classList.remove('ok'); btn.innerText = old; }, 1400);
+  }).catch(() => {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    btn.innerText = '✓ تم النسخ'; setTimeout(() => btn.innerText = '📋 نسخ', 1400);
+  });
+}
+</script>
+</body>
+</html>

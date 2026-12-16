@@ -9,3 +9,7 @@ duration: month
 
 FINAL trial code (server-validated): TP-TRIAL-2026-3815-7204
 FINAL test code: TP-TEST-0001-VERIFY-ONLY
+
+--- device b9ae7bc0-1265-4a56-9ca0-710ae0d20d1a ---
+trial: TP-TRIAL-2026-98884D
+lifetime: TP-LIFETIME-D27764DACDDE
