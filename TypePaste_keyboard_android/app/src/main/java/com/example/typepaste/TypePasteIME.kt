@@ -204,8 +204,7 @@ class TypePasteIME : InputMethodService() {
         return when (ei.inputType and EditorInfo.TYPE_MASK_VARIATION) {
             EditorInfo.TYPE_TEXT_VARIATION_PASSWORD,
             EditorInfo.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-            EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD,
-            EditorInfo.TYPE_TEXT_VARIATION_EMAIL_PASSWORD -> true
+            EditorInfo.TYPE_TEXT_VARIATION_WEB_PASSWORD -> true
             else -> false
         }
     }

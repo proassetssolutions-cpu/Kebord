@@ -107,7 +107,7 @@ class MainActivity : Activity() {
 
     private fun refreshImeStatus() {
         val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        val enabled = imm.enabledInputMethodList.any { it.package == packageName }
+        val enabled = imm.enabledInputMethodList.any { it.`package` == packageName }
         val current = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
         val isCurrent = current.contains(packageName, ignoreCase = true)
         findViewById<TextView>(R.id.ime_status_enabled).text =
