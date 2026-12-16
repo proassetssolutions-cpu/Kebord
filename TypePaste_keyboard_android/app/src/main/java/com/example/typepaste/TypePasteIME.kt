@@ -10,6 +10,8 @@ import android.inputmethodservice.InputMethodService
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -20,7 +22,11 @@ import android.widget.TextView
 import android.widget.Toast
 import kotlin.random.Random
 
-/** Responsive bilingual TypePaste IME. Keystrokes and suggestions stay on-device. */
+/**
+ * TypePaste IME — responsive bilingual keyboard.
+ * ALL layout dimensions go through dp() so they map to real dp on every density.
+ * Font sizes stay in sp. Keystrokes and suggestions stay on-device.
+ */
 class TypePasteIME : InputMethodService() {
     private val handler = Handler(Looper.getMainLooper())
     private var typingTask: Runnable? = null
@@ -30,9 +36,14 @@ class TypePasteIME : InputMethodService() {
     private var paletteIndex = 0
     private var root: LinearLayout? = null
     private var landscape = false
-    private var rowHeight = 42
     private var compactKeys = false
     private var candidateRow: LinearLayout? = null
+    private var lastViewW = 0
+    private var lastViewH = 0
+
+    // ---- dp system: single source of truth for every dimension ----
+    private fun dp(v: Float): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
+    private fun dpPx(v: Float): Float = v * resources.displayMetrics.density
 
     private enum class Mode(val id: String) { FAST("FAST"), HUMAN("HUMAN"), SLOW("SLOW") }
     private data class Palette(val bg: String, val key: String, val accent: String, val text: String, val muted: String)
@@ -43,8 +54,8 @@ class TypePasteIME : InputMethodService() {
         Palette("#FFF8EF", "#FFFFFF", "#C26A32", "#44352A", "#8A7464")
     )
     private val dictionary = listOf(
-        "السلام", "السلامة", "عليكم", "مرحبا", "أهلا", "شكرا", "من", "إلى", "على", "هذا", "هذه", "ذلك", "الذي", "التي", "كيف", "ماذا", "متى", "أين", "نعم", "لا", "أنا", "أنت", "هو", "هي", "نحن", "هم", "اليوم", "غدا", "الآن", "جيد", "جميل", "ممتاز", "ممكن", "لو", "سمحت", "صباح", "الخير", "مساء", "الخير", "الله", "يعطيك", "العافية", "بالتوفيق", "إن شاء الله", "شكرا جزيلا", "مرحبا بك", "السلام عليكم",
-        "the", "this", "that", "there", "their", "they", "then", "think", "thanks", "hello", "help", "have", "here", "how", "what", "when", "where", "why", "who", "with", "would", "will", "you", "your", "yes", "no", "and", "are", "for", "from", "good", "great", "please", "today", "tomorrow", "time", "text", "type", "keyboard", "paste", "license", "love", "like", "know", "make", "more", "now", "can", "could", "get", "go", "going", "done", "have a", "how are you", "thank you", "good morning", "good night"
+        "السلام", "السلامة", "عليكم", "مرحبا", "أهلا", "شكرا", "من", "إلى", "على", "هذا", "هذه", "ذلك", "الذي", "التي", "كيف", "ماذا", "متى", "أين", "نعم", "لا", "أنا", "أنت", "هو", "هي", "نحن", "هم", "اليوم", "غدا", "الآن", "جيد", "جميل", "ممتاز", "ممكن", "لو", "سمحت", "صباح", "الخير", "مساء", "الله", "يعطيك", "العافية", "بالتوفيق", "إن شاء الله", "شكرا جزيلا", "مرحبا بك", "السلام عليكم",
+        "the", "this", "that", "there", "their", "they", "then", "think", "thanks", "hello", "help", "have", "here", "how", "what", "when", "where", "why", "who", "with", "would", "will", "you", "your", "yes", "no", "and", "are", "for", "from", "good", "great", "please", "today", "tomorrow", "time", "text", "type", "keyboard", "paste", "license", "love", "like", "know", "make", "more", "now", "can", "could", "get", "go", "going", "done", "how are you", "thank you", "good morning", "good night"
     )
     private val alternatives = mapOf(
         "ا" to listOf("أ", "إ", "آ", "ٱ", "اَ", "اُ", "اِ", "اّ"),
@@ -55,149 +66,226 @@ class TypePasteIME : InputMethodService() {
     )
     private val diacritics = listOf("َ", "ُ", "ِ", "ّ", "ْ", "ً", "ٌ", "ٍ", "ٰ")
 
+    // Never use the fullscreen extract window: keep the docked keyboard everywhere.
+    override fun onEvaluateFullscreenMode(): Boolean = false
+
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         rebuild()
+        root!!.addOnLayoutChangeListener { v, l, t, r, b, _, _, _, _ ->
+            val w = r - l; val h = b - t
+            if (w > 0 && h > 0 && (Math.abs(w - lastViewW) > dp(8f) || Math.abs(h - lastViewH) > dp(8f))) {
+                lastViewW = w; lastViewH = h
+                rebuild()
+            }
+        }
         return root!!
     }
 
+    /** Row heights derived from the real IME window budget; no fixed px anywhere. */
     private fun rebuild() {
         val container = root ?: return
+        val dm = resources.displayMetrics
         landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val density = resources.displayMetrics.density
-        val screenHeightDp = (resources.displayMetrics.heightPixels / density).toInt()
-        rowHeight = if (landscape) (screenHeightDp * .11f).toInt().coerceIn(22, 30)
-                    else (screenHeightDp * .055f).toInt().coerceIn(34, 44)
+        val screenHdp = dm.heightPixels / dm.density
+        val screenWdp = dm.widthPixels / dm.density
         val settings = getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE)
         val oneHand = settings.getBoolean("one_hand", false)
+        val suggestionsOn = settings.getBoolean("suggestions", true)
         paletteIndex = (if (settings.getBoolean("dark", true)) 0 else 2) + settings.getInt("theme_variant", 0).coerceIn(0, 1)
-        val side = if (oneHand) (resources.displayMetrics.widthPixels * .10f).toInt() else (8 * density).toInt()
-        val estimatedKeyWidthDp = (resources.displayMetrics.widthPixels / density - side / density - 8f - 48f).coerceAtLeast(0f) / 12f
-        compactKeys = estimatedKeyWidthDp < 25f
         val p = palettes[paletteIndex % palettes.size]
+
+        // ---- height budget: hard cap = share of the real screen; content never exceeds it ----
+        val maxTotalDp = if (landscape) screenHdp * 0.62f else screenHdp * 0.48f
+        val toolbarDp = if (landscape) 34f else 42f
+        var candidatesDp = if (suggestionsOn) (if (landscape) 22f else 28f) else 0f
+        val padDp = 3f
+        val gapDp = if (landscape) 1f else 2f
+        val rowCount = if (numbers) 4 else 5
+        fun totalWith(rowDp: Float, candDp: Float): Float =
+            toolbarDp + candDp + padDp * 2 + rowDp * rowCount + gapDp * 2 * (rowCount + 1)
+        var rowDp = (maxTotalDp - totalWith(0f, candidatesDp)) / rowCount
+        val minRowDp = if (landscape) 32f else 44f
+        val maxRowDp = if (landscape) 54f else 66f
+        rowDp = rowDp.coerceIn(minRowDp, maxRowDp)
+        // if the min clamp pushes us over the budget: drop the candidates strip first
+        if (totalWith(rowDp, candidatesDp) > maxTotalDp && candidatesDp > 0f) {
+            candidatesDp = 0f
+            rowDp = ((maxTotalDp - totalWith(0f, 0f)) / rowCount).coerceIn(minRowDp, maxRowDp)
+        }
+        val rowPx = dp(rowDp)
+        val toolbarPx = dp(toolbarDp)
+        val gapPx = dp(gapDp)
+        val padPx = dp(padDp)
+
+        compactKeys = (screenWdp - if (oneHand) screenWdp * .10f else 0f) / 12f < 25f
+        val sidePx = if (oneHand) (dm.widthPixels * .10f).toInt() else dp(3f)
+
         candidateRow = null
         container.removeAllViews()
         container.setBackgroundColor(Color.parseColor(p.bg))
-        container.setPadding(side, (4 * density).toInt(), (8 * density).toInt(), (4 * density).toInt())
+        container.setPadding(sidePx, padPx, dp(3f), padPx)
 
-        val top = row(toolbarHeight())
-        top.addView(actionButton("لصق", p.accent, 1.35f, true) { insertClipboard(Mode.FAST) })
-        top.addView(actionButton("بشري", p.key, 1f) { insertClipboard(Mode.HUMAN) })
-        top.addView(actionButton("بطيء", p.key, 1f) { insertClipboard(Mode.SLOW) })
-        top.addView(actionButton(if (arabic) "EN" else "عربي", p.key, 1.05f) { arabic = !arabic; shifted = false; rebuild() })
-        top.addView(actionButton(if (numbers) "أبج" else "123", p.key, 1.05f) { numbers = !numbers; rebuild() })
-        top.addView(actionButton("◐", p.key, .7f) {
-            val prefs = getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE)
-            prefs.edit().putInt("theme_variant", (prefs.getInt("theme_variant", 0) + 1) % 2).apply()
+        // ---- toolbar ----
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(-1, toolbarPx).apply { setMargins(0, gapPx, 0, gapPx) }
+        }
+        top.addView(toolButton("لصق", p.accent, 1.35f, prominent = true, rowPx = toolbarPx) { insertClipboard(Mode.FAST) })
+        top.addView(toolButton("بشري", p.key, 1f, rowPx = toolbarPx) { insertClipboard(Mode.HUMAN) })
+        top.addView(toolButton("بطيء", p.key, 1f, rowPx = toolbarPx) { insertClipboard(Mode.SLOW) })
+        top.addView(toolButton(if (arabic) "EN" else "عربي", p.key, 1.05f, rowPx = toolbarPx) { arabic = !arabic; shifted = false; rebuild() })
+        top.addView(toolButton(if (numbers) "أبج" else "123", p.key, 1.05f, rowPx = toolbarPx) { numbers = !numbers; rebuild() })
+        top.addView(toolButton("◐", p.key, .7f, rowPx = toolbarPx) {
+            prefs().edit().putInt("theme_variant", (prefs().getInt("theme_variant", 0) + 1) % 2).apply()
             rebuild()
         })
         container.addView(top)
 
-        if (getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE).getBoolean("suggestions", true)) {
-            val candidates = row(candidateHeight()).apply { candidateRow = this }
+        // ---- candidates ----
+        if (candidatesDp > 0f) {
+            val candidates = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(-1, dp(candidatesDp)).apply { setMargins(0, gapPx, 0, gapPx) }
+            }
+            candidateRow = candidates
             container.addView(candidates)
-            updateCandidates()
         }
 
-        if (numbers) {
-            val digits = if (arabic) "١٢٣٤٥٦٧٨٩٠" else "1234567890"
-            addKeyRow(container, digits.map { it.toString() }, p, rowHeight)
-            addKeyRow(container, listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/"), p, rowHeight)
-            addKeyRow(container, listOf("؛", "،", "؟", "!", ":", "\"", "'", "_", "=", "€"), p, rowHeight)
-        } else if (arabic) {
-            // Familiar Arabic 101 key order (top, home, bottom), not alphabetic order.
-            addKeyRow(container, "ضصثقفغعهخحجد".map { it.toString() }, p, rowHeight)
-            addKeyRow(container, "شسيبلاتنمكط".map { it.toString() }, p, rowHeight)
-            addKeyRow(container, listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ"), p, rowHeight)
-        } else {
-            val first = if (shifted) "QWERTYUIOP" else "qwertyuiop"
-            val second = if (shifted) "ASDFGHJKL" else "asdfghjkl"
-            val third = if (shifted) "ZXCVBNM" else "zxcvbnm"
-            addKeyRow(container, first.map { it.toString() }, p, rowHeight)
-            addKeyRow(container, second.map { it.toString() }, p, rowHeight, horizontalInset = 4)
-            val bottom = row(rowHeight)
-            bottom.addView(actionButton("⇧", p.key, 1.25f) { shifted = !shifted; rebuild() })
-            third.forEach { c -> bottom.addView(keyButton(c.toString(), p, 1f)) }
-            container.addView(bottom)
+        // ---- letter / number rows ----
+        val keyRows: List<List<String>> = when {
+            numbers -> listOf(
+                (if (arabic) "١٢٣٤٥٦٧٨٩٠" else "1234567890").map { it.toString() },
+                listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/"),
+                listOf("؛", "،", "؟", "!", ":", "\"", "'", "_", "=", "€")
+            )
+            arabic -> listOf(
+                "ضصثقفغعهخحجد".map { it.toString() },
+                "شسيبلاتنمكط".map { it.toString() },
+                listOf("ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ")
+            )
+            else -> {
+                val f = if (shifted) "QWERTYUIOP" else "qwertyuiop"
+                val s = if (shifted) "ASDFGHJKL" else "asdfghjkl"
+                val t = if (shifted) "ZXCVBNM" else "zxcvbnm"
+                listOf(f.map { it.toString() }, s.map { it.toString() }, t.map { it.toString() })
+            }
+        }
+        keyRows.forEachIndexed { idx, labels ->
+            val rowView = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(-1, rowPx).apply { setMargins(0, gapPx, 0, gapPx) }
+                if (idx == 1 && !numbers) setPadding(dp(2f), 0, dp(2f), 0)
+            }
+            labels.forEach { label -> rowView.addView(keyButton(label, p, rowPx)) }
+            container.addView(rowView)
         }
 
-        val controls = row(rowHeight)
-        controls.addView(actionButton("?123", p.key, 1.15f) { numbers = !numbers; rebuild() })
-        controls.addView(actionButton(if (arabic) "،" else ",", p.key, .8f) { commit(if (arabic) "،" else ",") })
-        controls.addView(actionButton(if (arabic) "مسافة" else "space", p.key, 3.2f) { commit(" ") })
-        controls.addView(actionButton(if (arabic) "؟" else ".", p.key, .8f) { commit(if (arabic) "؟" else ".") })
-        controls.addView(actionButton("⌫", p.key, 1.15f) { deleteOne() })
-        controls.addView(actionButton("↵", p.accent, 1f) { sendEnter() })
+        // ---- control row ----
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(-1, rowPx).apply { setMargins(0, gapPx, 0, gapPx) }
+        }
+        if (!numbers && !arabic) {
+            controls.addView(toolButton(if (shifted) "⇧" else "⇧", p.key, 1.25f, rowPx = rowPx) { shifted = !shifted; rebuild() })
+        }
+        controls.addView(toolButton("?123", p.key, 1.15f, rowPx = rowPx) { numbers = !numbers; rebuild() })
+        controls.addView(toolButton(if (arabic) "،" else ",", p.key, .8f, rowPx = rowPx) { commit(if (arabic) "،" else ",") })
+        controls.addView(toolButton(if (arabic) "مسافة" else "space", p.key, 3.2f, rowPx = rowPx) { commit(" ") })
+        controls.addView(toolButton(if (arabic) "؟" else ".", p.key, .8f, rowPx = rowPx) { commit(if (arabic) "؟" else ".") })
+        controls.addView(toolButton("⌫", p.key, 1.15f, rowPx = rowPx, repeat = true) { deleteOne() })
+        controls.addView(toolButton("↵", p.accent, 1f, rowPx = rowPx) { sendEnter() })
         container.addView(controls)
+
+        updateCandidates()
     }
 
-    private fun toolbarHeight() = if (landscape) (rowHeight + 1).coerceAtMost(28) else (rowHeight + 2).coerceAtMost(46)
-    private fun candidateHeight() = if (landscape) 20 else 25
-    private fun row(height: Int): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
-        layoutDirection = View.LAYOUT_DIRECTION_LTR
-        gravity = Gravity.CENTER
-        layoutParams = LinearLayout.LayoutParams(-1, height).apply {
-            setMargins(0, if (landscape) 0 else 1, 0, if (landscape) 0 else 1)
-        }
-    }
+    private fun prefs() = getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE)
 
-    private fun addKeyRow(parent: LinearLayout, labels: List<String>, p: Palette, height: Int, horizontalInset: Int = 0) {
-        val r = row(height)
-        if (horizontalInset > 0) {
-            r.setPadding((horizontalInset * resources.displayMetrics.density).toInt(), 0, (horizontalInset * resources.displayMetrics.density).toInt(), 0)
-        }
-        labels.forEach { label -> r.addView(keyButton(label, p, 1f)) }
-        parent.addView(r)
-    }
+    /** Character key: label sized in sp from row height, padding/margins in dp, never clips Arabic. */
+    private fun keyButton(label: String, p: Palette, rowPx: Int): Button =
+        toolButton(label, p.key, 1f, rowPx = rowPx, keyFont = true) { commit(label) }
 
-    private fun keyButton(label: String, p: Palette, weight: Float): Button = actionButton(label, p.key, weight) { commit(label) }
-
-    private fun actionButton(label: String, color: String, weight: Float, prominent: Boolean = false, click: () -> Unit): Button = Button(this).apply {
+    private fun toolButton(
+        label: String,
+        color: String,
+        weight: Float,
+        rowPx: Int,
+        prominent: Boolean = false,
+        keyFont: Boolean = false,
+        repeat: Boolean = false,
+        click: () -> Unit
+    ): Button = Button(this).apply {
         text = label
-        val longLabel = label.length > 3
+        val rowDp = rowPx / resources.displayMetrics.density
         textSize = when {
-            longLabel -> if (landscape) 9.5f else 11f
-            landscape -> if (compactKeys) 12f else 14f
-            compactKeys -> 15f
-            else -> 17f
+            keyFont && label.length <= 2 -> (rowDp * 0.38f).coerceIn(12f, 24f)
+            keyFont -> (rowDp * 0.32f).coerceIn(11f, 20f)
+            label.length > 3 -> (rowDp * 0.26f).coerceIn(9f, 15f)
+            else -> (rowDp * 0.32f).coerceIn(10f, 18f)
         }
         setTextColor(Color.parseColor(palettes[paletteIndex % palettes.size].text))
         typeface = Typeface.DEFAULT_BOLD
         isAllCaps = false
         minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
-        includeFontPadding = false
-        setPadding(0, 0, 0, 0)
+        includeFontPadding = true          // never clip Arabic dots / diacritics
+        setPadding(dp(1f), dp(1f), dp(1f), dp(1f))
         gravity = Gravity.CENTER
         background = GradientDrawable().apply {
-            setColor(Color.parseColor(color)); cornerRadius = (if (landscape) 7 else 10) * resources.displayMetrics.density
-            setStroke((0.7f * resources.displayMetrics.density).toInt().coerceAtLeast(1), Color.parseColor(if (prominent) color else "#33415555"))
+            setColor(Color.parseColor(color))
+            cornerRadius = dpPx(if (landscape) 6f else 9f)
+            setStroke(dp(0.7f).coerceAtLeast(1), Color.parseColor(if (prominent) color else "#33415555"))
         }
         isHapticFeedbackEnabled = true
+        var repeatFired = false
+        val repeatRunnable = object : Runnable {
+            override fun run() { repeatFired = true; click(); postDelayed(this, 70) }
+        }
         setOnClickListener {
             animate().scaleX(.95f).scaleY(.94f).setDuration(55).withEndAction {
                 animate().scaleX(1f).scaleY(1f).setDuration(75).start()
             }.start()
-            if (getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE).getBoolean("haptic", false)) {
+            if (prefs().getBoolean("haptic", true)) {
                 performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
             }
-            click()
+            if (!repeatFired) click()
+            repeatFired = false
+        }
+        if (repeat) {
+            setOnTouchListener { v, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { repeatFired = false; v.postDelayed(repeatRunnable, 400) }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        v.removeCallbacks(repeatRunnable)
+                        if (repeatFired) v.performClick().also { repeatFired = false }
+                    }
+                }
+                false
+            }
         }
         setOnLongClickListener {
-            val options = alternatives[label] ?: if (label.length == 1 && label[0] in 'ء'..'ي') diacritics else emptyList()
-            if (options.isEmpty()) false else {
-                val popup = PopupMenu(this@TypePasteIME, this)
-                options.forEach { option -> popup.menu.add(option).setOnMenuItemClickListener { commit(option); true } }
-                popup.show(); true
+            if (label == "⌫") {
+                deleteWord(); true
+            } else {
+                val options = alternatives[label] ?: if (label.length == 1 && label[0] in 'ء'..'ي') diacritics else emptyList()
+                if (options.isEmpty()) false else {
+                    val popup = PopupMenu(this@TypePasteIME, this)
+                    options.forEach { option -> popup.menu.add(option).setOnMenuItemClickListener { commit(option); true } }
+                    popup.show(); true
+                }
             }
         }
         layoutParams = LinearLayout.LayoutParams(0, -1, weight).apply {
-            val gap = if (landscape) 1 else 2
-            setMargins(gap, 0, gap, 0)
+            setMargins(dp(if (landscape) 0.5f else 1f), 0, dp(if (landscape) 0.5f else 1f), 0)
         }
     }
 
-    /** حقول كلمات المرور: لا اقتراحات ولا تعلّم — التزاماً بالخصوصية (المراحل 3 و15). */
+    // ---------------- suggestions ----------------
+
     private fun isSensitiveField(): Boolean {
         val ei = currentInputEditorInfo ?: return false
         if ((ei.inputType and EditorInfo.TYPE_MASK_CLASS) != EditorInfo.TYPE_CLASS_TEXT) return false
@@ -222,7 +310,7 @@ class TypePasteIME : InputMethodService() {
         }
         val before = currentInputConnection?.getTextBeforeCursor(80, 0)?.toString().orEmpty()
         val currentWord = before.takeLastWhile { it.isLetter() || it == '\'' }
-        val suggestionsEnabled = getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE).getBoolean("suggestions", true)
+        val suggestionsEnabled = prefs().getBoolean("suggestions", true)
         val suggestions = if (!suggestionsEnabled) emptyList() else if (currentWord.isNotEmpty()) {
             dictionary.asSequence().filter { it.startsWith(currentWord, ignoreCase = true) && it != currentWord }
                 .distinct().take(3).toList()
@@ -230,12 +318,12 @@ class TypePasteIME : InputMethodService() {
         if (suggestions.isEmpty()) {
             val hint = TextView(this).apply {
                 text = if (arabic) "عربي" else "English"
-                textSize = 10f; setTextColor(Color.parseColor(palettes[paletteIndex].muted)); gravity = Gravity.CENTER
+                textSize = 10f; setTextColor(Color.parseColor(palettes[paletteIndex % palettes.size].muted)); gravity = Gravity.CENTER
             }
             strip.addView(hint, LinearLayout.LayoutParams(-1, -1))
             return
         }
-        val palette = palettes[paletteIndex]
+        val palette = palettes[paletteIndex % palettes.size]
         suggestions.forEach { suggestion ->
             val button = TextView(this).apply {
                 text = suggestion; textSize = if (landscape) 10f else 12f
@@ -253,23 +341,43 @@ class TypePasteIME : InputMethodService() {
         updateCandidates()
     }
 
+    // ---------------- text operations ----------------
+
     private fun commit(text: String) {
-        val info = currentInputEditorInfo
-        if (info != null && (info.inputType and EditorInfo.TYPE_MASK_CLASS) == EditorInfo.TYPE_NULL) return
-        currentInputConnection?.commitText(text, 1)
+        val ic = currentInputConnection ?: return
+        val ok = ic.commitText(text, 1)
+        if (!ok) Toast.makeText(this, "هذا الحقل يرفض الإدخال", Toast.LENGTH_SHORT).show()
         updateCandidates()
     }
 
+    /** Delete one letter together with any Arabic diacritics attached to it. */
     private fun deleteOne() {
-        currentInputConnection?.deleteSurroundingText(1, 0)
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(6, 0)?.toString().orEmpty()
+        if (before.isEmpty()) { sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL); return }
+        var extra = 0
+        var i = before.length - 1
+        while (i >= 0 && Character.getType(before[i]) == Character.NON_SPACING_MARK.toInt()) { extra++; i-- }
+        val ok = ic.deleteSurroundingText(1 + extra, 0)
+        if (!ok) sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+        updateCandidates()
+    }
+
+    private fun deleteWord() {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(200, 0)?.toString().orEmpty()
+        val wordLen = before.length - before.trimEnd { it.isLetterOrDigit() || it in 'ء'..'ي' }.length
+        if (wordLen > 0) ic.deleteSurroundingText(wordLen, 0) else sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
         updateCandidates()
     }
 
     private fun sendEnter() {
         val ic = currentInputConnection ?: return
-        ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_ENTER))
-        ic.sendKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_ENTER))
+        ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+        ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
     }
+
+    // ---------------- licensed clipboard paste ----------------
 
     private fun licenseOrWarn(mode: Mode): LicenseManager.License? {
         val license = LicenseManager.cached(this) ?: run {
@@ -293,7 +401,7 @@ class TypePasteIME : InputMethodService() {
         val ic = currentInputConnection ?: return
         stopTyping()
         when (mode) {
-            Mode.FAST -> ic.commitText(text, 1)
+            Mode.FAST -> { ic.commitText(text, 1); Toast.makeText(this, "تم اللصق", Toast.LENGTH_SHORT).show() }
             Mode.HUMAN -> typeGradually(ic, text, 1, 25, 85)
             Mode.SLOW -> typeGradually(ic, text, 4, 120, 200)
         }
@@ -304,7 +412,7 @@ class TypePasteIME : InputMethodService() {
         var index = 0
         val task = object : Runnable {
             override fun run() {
-                if (index >= text.length) { typingTask = null; return }
+                if (index >= text.length) { typingTask = null; Toast.makeText(this@TypePasteIME, "اكتمل الإدراج", Toast.LENGTH_SHORT).show(); return }
                 val end = minOf(index + chunk, text.length)
                 ic.commitText(text.substring(index, end), 1)
                 index = end
@@ -314,6 +422,8 @@ class TypePasteIME : InputMethodService() {
         typingTask = task
         handler.postDelayed(task, 250)
     }
+
+    // ---------------- lifecycle ----------------
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)

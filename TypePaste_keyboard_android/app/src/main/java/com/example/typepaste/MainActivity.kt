@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         bindPreference(R.id.pref_suggestions, "suggestions", true)
         bindPreference(R.id.pref_dark, "dark", true)
         bindPreference(R.id.pref_one_hand, "one_hand", false)
-        bindPreference(R.id.pref_haptic, "haptic", false)
+        bindPreference(R.id.pref_haptic, "haptic", true)
         initialized = true
     }
 
