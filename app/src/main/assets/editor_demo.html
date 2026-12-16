@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تجربة التحرير واللصق</title>
+<style>
+  body { font-family: sans-serif; background: #0F1223; color: #ECEFF8; padding: 14px; }
+  h2 { color: #F0B429; font-size: 16px; }
+  [contenteditable], textarea {
+    background: #1D2140; color: #ECEFF8; border: 1px solid #3D45C9;
+    border-radius: 10px; padding: 10px; min-height: 90px; margin: 8px 0; width: 95%;
+    font-size: 15px; direction: rtl;
+  }
+  button { background: #6C5CE7; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; margin: 4px; }
+  .note { color: #9AA2C8; font-size: 12px; }
+</style>
+</head>
+<body>
+<h2>محرر شبيه بـ TinyMCE (contenteditable) — للصق المُنظَّف</h2>
+<div id="editor" contenteditable="true">اكتب هنا أو الصق محتوى…</div>
+<button onclick="doPaste(true)">لصق HTML منظّف</button>
+<button onclick="doPaste(false)">لصق كنص عادي</button>
+<h2>حقل نص متعدد الأسطر (مثل EditText)</h2>
+<textarea id="plain">اكتب هنا…</textarea>
+<p class="note">استخدم لوحة الدراسة الذكية للإدراج الكامل أو التدريجي في أي من الحقلين.</p>
+<script src="file:///android_asset/tinymce/sanitizer.js"></script>
+<script>
+function doPaste(asHtml) {
+  var sample = '<p>نص عربي للتجربة</p><p>English sample line</p><script>alert(1)<\/script>';
+  var editor = { settings: {} };
+  window.StudyPasteFix ? null : null;
+  var S = window.StudyPasteSanitizer;
+  var out = asHtml ? S.sanitizeHtml(sample) : S.escapeHtml(S.toPlainText(sample));
+  document.getElementById('editor').innerHTML = out;
+}
+</script>
+<script src="file:///android_asset/tinymce/paste_patch.js"></script>
+</body>
+</html>

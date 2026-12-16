@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">لوحة الدراسة الذكية</string>
+    <string name="ime_label">لوحة الدراسة الذكية</string>
+    <string name="subtype_ar">العربية</string>
+    <string name="subtype_en">الإنجليزية</string>
+    <string name="clip_title">الحافظة الذكية</string>
+    <string name="search_hint">ابحث في المحفوظات…</string>
+    <string name="add_text">إضافة نص</string>
+    <string name="export_backup">تصدير نسخة احتياطية</string>
+    <string name="import_backup">استيراد نسخة احتياطية</string>
+    <string name="no_items">لا توجد نصوص محفوظة بعد</string>
+    <string name="insert_full">إدراج كامل</string>
+    <string name="insert_gradual">إدخال تدريجي</string>
+    <string name="pause">إيقاف مؤقت</string>
+    <string name="resume">استئناف</string>
+    <string name="stop">إيقاف</string>
+    <string name="speed">السرعة</string>
+    <string name="folders">المجلدات</string>
+    <string name="all_folders">الكل</string>
+    <string name="pin">تثبيت</string>
+    <string name="unpin">إلغاء التثبيت</string>
+    <string name="edit">تعديل</string>
+    <string name="delete">حذف</string>
+    <string name="copy">نسخ</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="keyboard_settings">إعدادات لوحة المفاتيح</string>
+</resources>

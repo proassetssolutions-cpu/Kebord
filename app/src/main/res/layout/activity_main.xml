@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg_navy_deep"
+    android:padding="12dp">
+
+    <TextView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/app_name" android:textColor="@color/text_primary"
+        android:textSize="20sp" android:textStyle="bold" android:gravity="center"
+        android:paddingBottom="8dp" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none">
+        <LinearLayout
+            android:id="@+id/actionRow"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btnAdd" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/add_text" style="@style/Widget.Material3.Button.TonalButton" />
+            <Button android:id="@+id/btnFolders" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/folders" style="@style/Widget.Material3.Button.TonalButton" />
+            <Button android:id="@+id/btnExport" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/export_backup" style="@style/Widget.Material3.Button.TonalButton" />
+            <Button android:id="@+id/btnImport" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/import_backup" style="@style/Widget.Material3.Button.TonalButton" />
+            <Button android:id="@+id/btnImeSettings" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/keyboard_settings" style="@style/Widget.Material3.Button.TonalButton" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:paddingTop="6dp">
+        <LinearLayout
+            android:id="@+id/folderChips"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <EditText
+        android:id="@+id/searchBox"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:hint="@string/search_hint" android:textColorHint="@color/text_secondary"
+        android:textColor="@color/text_primary"
+        android:background="@color/panel"
+        android:padding="10dp" android:layout_marginTop="8dp"
+        android:inputType="text" />
+
+    <TextView
+        android:id="@+id/emptyView"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:text="@string/no_items" android:textColor="@color/text_secondary"
+        android:gravity="center" android:visibility="gone" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/clipRecycler"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="8dp" />
+</LinearLayout>
