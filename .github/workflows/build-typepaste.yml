@@ -1,0 +1,33 @@
+name: Build TypePaste IME
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Geometry tests (6 screen profiles)
+        run: python3 TypePaste_keyboard_android/tests/layout_profiles.py
+
+      - name: Grant execute permission
+        run: chmod +x TypePaste_keyboard_android/gradlew
+
+      - name: Build APKs
+        working-directory: TypePaste_keyboard_android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: typepaste-apks
+          path: TypePaste_keyboard_android/app/build/outputs/apk/**/*.apk
