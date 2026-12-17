@@ -382,7 +382,7 @@ class TypePasteIME : InputMethodService() {
 
     private fun licenseOrWarn(mode: Mode): LicenseManager.License? {
         val license = LicenseManager.cached(this) ?: run {
-            Toast.makeText(this, "افتح مِداد وتحقق من الترخيص عبر الإنترنت", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "افتح كيبورد برو وتحقق من الترخيص عبر الإنترنت", Toast.LENGTH_SHORT).show()
             return null
         }
         if (!license.allowsPackage(currentInputEditorInfo?.packageName)) {
