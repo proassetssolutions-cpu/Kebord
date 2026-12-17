@@ -5,9 +5,9 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="20dp">
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="TypePaste" android:textColor="#123B5D" android:textSize="28sp" android:textStyle="bold" />
+            android:text="مِداد" android:textColor="#123B5D" android:textSize="28sp" android:textStyle="bold" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-            android:text="لوحة مفاتيح عربية وإنجليزية" android:textColor="#168A83" android:textSize="16sp" />
+            android:text="لوحة مفاتيح عربية وإنجليزية • من تطوير أبو علي الرازحي" android:textColor="#168A83" android:textSize="16sp" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
             android:text="التثبيت والترخيص" android:textColor="#123B5D" android:textSize="18sp" android:textStyle="bold" />
@@ -30,9 +30,9 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
             android:text="إعداد لوحة المفاتيح" android:textColor="#123B5D" android:textSize="18sp" android:textStyle="bold" />
         <Button android:id="@+id/btn_enable_ime" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:text="تفعيل TypePaste من إعدادات النظام" />
+            android:layout_marginTop="6dp" android:text="تفعيل مِداد من إعدادات النظام" />
         <Button android:id="@+id/btn_pick_ime" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="اختيار TypePaste كلوحة مفاتيح (الافتراضية)" />
+            android:text="اختيار مِداد كلوحة مفاتيح (الافتراضية)" />
         <TextView android:id="@+id/ime_status_enabled" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:padding="12dp" android:background="#E6EDF4"
             android:text="جارٍ التحقق…" android:textColor="#29465B" android:textSize="14sp" />
@@ -41,7 +41,7 @@
             android:text="جارٍ التحقق…" android:textColor="#29465B" android:textSize="14sp" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" android:padding="12dp" android:background="#FFF8E6"
-            android:text="خطوات التفعيل:\n1) اضغط «تفعيل TypePaste من إعدادات النظام» وفعّل المفتاح.\n2) اضغط «اختيار TypePaste» واقبل رسالة النظام.\n3) افتح أي تطبيق كتابة — ستظهر لوحة TypePaste.\nملاحظة: لن نغيّر لوحتك الافتراضية سراً؛ الاختيار دائماً من قِبلك عبر إعدادات النظام."
+            android:text="خطوات التفعيل:\n1) اضغط «تفعيل مِداد من إعدادات النظام» وفعّل المفتاح.\n2) اضغط «اختيار مِداد» واقبل رسالة النظام.\n3) افتح أي تطبيق كتابة — ستظهر لوحة مِداد.\nملاحظة: لن نغيّر لوحتك الافتراضية سراً؛ الاختيار دائماً من قِبلك عبر إعدادات النظام."
             android:textColor="#7A5B18" android:textSize="13sp" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"

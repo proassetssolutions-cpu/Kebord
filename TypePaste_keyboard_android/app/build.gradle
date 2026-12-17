@@ -11,8 +11,8 @@ android {
         applicationId "com.example.typepaste"
         minSdk 24
         targetSdk 34
-        versionCode 9
-        versionName "6.4"
+        versionCode 10
+        versionName "6.5"
         buildConfigField "String", "SUPABASE_URL", "\"${project.findProperty('SUPABASE_URL') ?: 'https://YOUR_PROJECT.supabase.co'}\""
         buildConfigField "String", "SUPABASE_ANON_KEY", "\"${project.findProperty('SUPABASE_ANON_KEY') ?: 'YOUR_ANON_KEY'}\""
     }

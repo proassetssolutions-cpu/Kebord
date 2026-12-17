@@ -31,7 +31,7 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.btn_copy_device_id).setOnClickListener {
             val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-            clipboard.setPrimaryClip(ClipData.newPlainText("TypePaste installation ID", LicenseManager.deviceId(this)))
+            clipboard.setPrimaryClip(ClipData.newPlainText("Midad installation ID", LicenseManager.deviceId(this)))
             Toast.makeText(this, "تم نسخ معرّف التثبيت", Toast.LENGTH_SHORT).show()
         }
         applyButton.setOnClickListener { activateLicense() }
@@ -111,10 +111,10 @@ class MainActivity : Activity() {
         val current = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
         val isCurrent = current.contains(packageName, ignoreCase = true)
         findViewById<TextView>(R.id.ime_status_enabled).text =
-            if (enabled) "✅ الخطوة 1 مكتملة: TypePaste مفعّلة في النظام"
-            else "⛔ الخطوة 1: TypePaste غير مفعّلة بعد — اضغط زر التفعيل أعلاه"
+            if (enabled) "✅ الخطوة 1 مكتملة: مِداد مفعّلة في النظام"
+            else "⛔ الخطوة 1: مِداد غير مفعّلة بعد — اضغط زر التفعيل أعلاه"
         findViewById<TextView>(R.id.ime_status_current).text =
-            if (isCurrent) "✅ الخطوة 2 مكتملة: TypePaste هي لوحة المفاتيح الحالية"
+            if (isCurrent) "✅ الخطوة 2 مكتملة: مِداد هي لوحة المفاتيح الحالية"
             else "⚠ الخطوة 2: ليست اللوحة الحالية — اضغط زر الاختيار أعلاه"
     }
 
