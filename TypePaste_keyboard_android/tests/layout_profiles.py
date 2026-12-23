@@ -13,21 +13,22 @@ PROFILES = [
 DENSITIES = [1.0, 2.0, 2.75, 3.0, 3.5]
 
 def layout(screenWdp, screenHdp, landscape, one_hand=False, numbers=False, suggestions=True):
-    maxTotal = screenHdp * (0.62 if landscape else 0.48)
+    maxTotal = screenHdp * (0.71 if landscape else 0.50)
     toolbar = 34.0 if landscape else 42.0
     candidates = (22.0 if landscape else 28.0) if suggestions else 0.0
     pad, gap = 3.0, (1.0 if landscape else 2.0)
-    rows = 4 if numbers else 5
+    # Digits are visible in both layouts, followed by three character/symbol rows and controls.
+    rows = 5
     def total_with(row, cand): return toolbar + cand + pad * 2 + row * rows + gap * 2 * (rows + 1)
     row = (maxTotal - total_with(0.0, candidates)) / rows
-    min_row, max_row = (32.0, 54.0) if landscape else (44.0, 66.0)
+    min_row, max_row = (32.0, 56.0) if landscape else (44.0, 68.0)
     row = max(min_row, min(max_row, row))
     if total_with(row, candidates) > maxTotal and candidates > 0:
         candidates = 0.0
         row = max(min_row, min(max_row, (maxTotal - total_with(0.0, 0.0)) / rows))
     total = total_with(row, candidates)
     side = screenWdp * 0.10 if one_hand else 3.0
-    key_w = (screenWdp - side - 6.0 - 12 * 2.0) / 12.0
+    key_w = (screenWdp - side - 6.0 - 12 * 1.4) / 12.0
     font = max(12.0, min(24.0, row * 0.38))
     return dict(row=row, total=total, maxTotal=maxTotal, key_w=key_w, font=font, screenH=screenHdp)
 
@@ -36,7 +37,7 @@ for name, w, h, land in PROFILES:
     for one_hand in (False, True):
         m = layout(w, h, land, one_hand)
         # 1) hard budget
-        cap = m['screenH'] * 0.68
+        cap = m['screenH'] * (0.71 if land else 0.50)
         ok_total = m["total"] <= cap
         # 2) 12-key width
         min_w = 17.0 if one_hand else 20.0

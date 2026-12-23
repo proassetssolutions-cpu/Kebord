@@ -1,5 +1,6 @@
 package com.example.typepaste
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.Configuration
@@ -7,11 +8,16 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.inputmethodservice.InputMethodService
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.SoundEffectConstants
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
@@ -46,13 +52,7 @@ class TypePasteIME : InputMethodService() {
     private fun dpPx(v: Float): Float = v * resources.displayMetrics.density
 
     private enum class Mode(val id: String) { FAST("FAST"), HUMAN("HUMAN"), SLOW("SLOW") }
-    private data class Palette(val bg: String, val key: String, val accent: String, val text: String, val muted: String)
-    private val palettes = listOf(
-        Palette("#111827", "#263449", "#14B8A6", "#F8FAFC", "#94A3B8"),
-        Palette("#102A43", "#1F4E79", "#38BDF8", "#F0F9FF", "#93C5D6"),
-        Palette("#F3F6FA", "#FFFFFF", "#138A83", "#17364D", "#62788A"),
-        Palette("#FFF8EF", "#FFFFFF", "#C26A32", "#44352A", "#8A7464")
-    )
+    private val palettes = KeyboardThemes.all
     private val dictionary = listOf(
         "السلام", "السلامة", "عليكم", "مرحبا", "أهلا", "شكرا", "من", "إلى", "على", "هذا", "هذه", "ذلك", "الذي", "التي", "كيف", "ماذا", "متى", "أين", "نعم", "لا", "أنا", "أنت", "هو", "هي", "نحن", "هم", "اليوم", "غدا", "الآن", "جيد", "جميل", "ممتاز", "ممكن", "لو", "سمحت", "صباح", "الخير", "مساء", "الله", "يعطيك", "العافية", "بالتوفيق", "إن شاء الله", "شكرا جزيلا", "مرحبا بك", "السلام عليكم",
         "the", "this", "that", "there", "their", "they", "then", "think", "thanks", "hello", "help", "have", "here", "how", "what", "when", "where", "why", "who", "with", "would", "will", "you", "your", "yes", "no", "and", "are", "for", "from", "good", "great", "please", "today", "tomorrow", "time", "text", "type", "keyboard", "paste", "license", "love", "like", "know", "make", "more", "now", "can", "could", "get", "go", "going", "done", "how are you", "thank you", "good morning", "good night"
@@ -93,21 +93,22 @@ class TypePasteIME : InputMethodService() {
         val settings = getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE)
         val oneHand = settings.getBoolean("one_hand", false)
         val suggestionsOn = settings.getBoolean("suggestions", true)
-        paletteIndex = (if (settings.getBoolean("dark", true)) 0 else 2) + settings.getInt("theme_variant", 0).coerceIn(0, 1)
-        val p = palettes[paletteIndex % palettes.size]
+        paletteIndex = settings.getInt("palette_index", 0).coerceIn(0, palettes.lastIndex)
+        val p = palettes[paletteIndex]
 
         // ---- height budget: hard cap = share of the real screen; content never exceeds it ----
-        val maxTotalDp = if (landscape) screenHdp * 0.62f else screenHdp * 0.48f
+        val maxTotalDp = if (landscape) screenHdp * 0.71f else screenHdp * 0.50f
         val toolbarDp = if (landscape) 34f else 42f
         var candidatesDp = if (suggestionsOn) (if (landscape) 22f else 28f) else 0f
         val padDp = 3f
         val gapDp = if (landscape) 1f else 2f
-        val rowCount = if (numbers) 4 else 5
+        // Five visible rows in both modes: digits + three letter/symbol rows + controls.
+        val rowCount = 5
         fun totalWith(rowDp: Float, candDp: Float): Float =
             toolbarDp + candDp + padDp * 2 + rowDp * rowCount + gapDp * 2 * (rowCount + 1)
         var rowDp = (maxTotalDp - totalWith(0f, candidatesDp)) / rowCount
         val minRowDp = if (landscape) 32f else 44f
-        val maxRowDp = if (landscape) 54f else 66f
+        val maxRowDp = if (landscape) 56f else 68f
         rowDp = rowDp.coerceIn(minRowDp, maxRowDp)
         // if the min clamp pushes us over the budget: drop the candidates strip first
         if (totalWith(rowDp, candidatesDp) > maxTotalDp && candidatesDp > 0f) {
@@ -124,7 +125,11 @@ class TypePasteIME : InputMethodService() {
 
         candidateRow = null
         container.removeAllViews()
-        container.setBackgroundColor(Color.parseColor(p.bg))
+        container.background = if (settings.getInt("background_style", 0) == 0) {
+            GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor(p.bg), Color.parseColor(p.bgEnd)))
+        } else {
+            android.graphics.drawable.ColorDrawable(Color.parseColor(p.bg))
+        }
         container.setPadding(sidePx, padPx, dp(3f), padPx)
 
         // ---- toolbar ----
@@ -133,14 +138,16 @@ class TypePasteIME : InputMethodService() {
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(-1, toolbarPx).apply { setMargins(0, gapPx, 0, gapPx) }
         }
-        top.addView(toolButton("لصق", p.accent, 1.35f, prominent = true, rowPx = toolbarPx) { insertClipboard(Mode.FAST) })
-        top.addView(toolButton("بشري", p.key, 1f, rowPx = toolbarPx) { insertClipboard(Mode.HUMAN) })
-        top.addView(toolButton("بطيء", p.key, 1f, rowPx = toolbarPx) { insertClipboard(Mode.SLOW) })
-        top.addView(toolButton(if (arabic) "EN" else "عربي", p.key, 1.05f, rowPx = toolbarPx) { arabic = !arabic; shifted = false; rebuild() })
-        top.addView(toolButton(if (numbers) "أبج" else "123", p.key, 1.05f, rowPx = toolbarPx) { numbers = !numbers; rebuild() })
-        top.addView(toolButton("◐", p.key, .7f, rowPx = toolbarPx) {
-            prefs().edit().putInt("theme_variant", (prefs().getInt("theme_variant", 0) + 1) % 2).apply()
-            rebuild()
+        top.addView(toolButton("لصق", p.accent, 1.08f, prominent = true, rowPx = toolbarPx) { insertClipboard(Mode.FAST) })
+        top.addView(toolButton("بشري", p.key, .86f, rowPx = toolbarPx) { insertClipboard(Mode.HUMAN) })
+        top.addView(toolButton("بطيء", p.key, .86f, rowPx = toolbarPx) { insertClipboard(Mode.SLOW) })
+        top.addView(toolButton("نسخ", p.key, .78f, rowPx = toolbarPx) { copyEditorText() })
+        top.addView(toolButton(if (numbers) "أبج" else "رموز", p.key, .92f, rowPx = toolbarPx) { numbers = !numbers; rebuild() })
+        top.addView(toolButton("نص", p.key, .78f, rowPx = toolbarPx) { insertClipboard(Mode.FAST, plainOnly = true) }.apply {
+            contentDescription = "لصق كنص عادي دون تنسيق المصدر"
+        })
+        top.addView(toolButton("منسق", p.accent, .9f, rowPx = toolbarPx) { pasteFormattedClipboard() }.apply {
+            contentDescription = "لصق النص المنسق من المحرر"
         })
         container.addView(top)
 
@@ -155,31 +162,32 @@ class TypePasteIME : InputMethodService() {
             container.addView(candidates)
         }
 
-        // ---- letter / number rows ----
-        val keyRows: List<List<String>> = when {
-            numbers -> listOf(
-                (if (arabic) "١٢٣٤٥٦٧٨٩٠" else "1234567890").map { it.toString() },
-                listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/"),
-                listOf("؛", "،", "؟", "!", ":", "\"", "'", "_", "=", "€")
-            )
-            arabic -> listOf(
+        // Keep the complete digit row visible in both letter and symbol modes.
+        val digitRow = (if (arabic) "١٢٣٤٥٦٧٨٩٠" else "1234567890").map { it.toString() }
+        val symbolRows = listOf(
+            listOf("@", "#", "$", "%", "&", "-", "+", "(", ")", "/"),
+            listOf("؛", "،", "؟", "!", ":", "\"", "'", "_", "=", "€"),
+            listOf("<", ">", "[", "]", "{", "}", "\\", "|", "~", "=")
+        )
+        val letterRows: List<List<String>> = if (arabic) {
+            listOf(
                 "ضصثقفغعهخحجد".map { it.toString() },
                 "شسيبلاتنمكط".map { it.toString() },
                 listOf("ئ", "ء", "ؤ", "ر", "ذ", "لا", "ى", "ة", "و", "ز", "ظ")
             )
-            else -> {
-                val f = if (shifted) "QWERTYUIOP" else "qwertyuiop"
-                val s = if (shifted) "ASDFGHJKL" else "asdfghjkl"
-                val t = if (shifted) "ZXCVBNM" else "zxcvbnm"
-                listOf(f.map { it.toString() }, s.map { it.toString() }, t.map { it.toString() })
-            }
+        } else {
+            val first = if (shifted) "QWERTYUIOP" else "qwertyuiop"
+            val second = if (shifted) "ASDFGHJKL" else "asdfghjkl"
+            val third = if (shifted) "ZXCVBNM" else "zxcvbnm"
+            listOf(first.map { it.toString() }, second.map { it.toString() }, third.map { it.toString() })
         }
+        val keyRows = listOf(digitRow) + if (numbers) symbolRows else letterRows
         keyRows.forEachIndexed { idx, labels ->
             val rowView = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(-1, rowPx).apply { setMargins(0, gapPx, 0, gapPx) }
-                if (idx == 1 && !numbers) setPadding(dp(2f), 0, dp(2f), 0)
+                if (idx == 2 && !numbers) setPadding(dp(2f), 0, dp(2f), 0)
             }
             labels.forEach { label -> rowView.addView(keyButton(label, p, rowPx)) }
             container.addView(rowView)
@@ -194,9 +202,13 @@ class TypePasteIME : InputMethodService() {
         if (!numbers && !arabic) {
             controls.addView(toolButton(if (shifted) "⇧" else "⇧", p.key, 1.25f, rowPx = rowPx) { shifted = !shifted; rebuild() })
         }
-        controls.addView(toolButton("?123", p.key, 1.15f, rowPx = rowPx) { numbers = !numbers; rebuild() })
+        controls.addView(toolButton(if (numbers) "أبج" else "?123", p.key, 1.15f, rowPx = rowPx) { numbers = !numbers; rebuild() })
+        controls.addView(toolButton("😊", p.key, .78f, rowPx = rowPx) { showEmojiPicker() })
         controls.addView(toolButton(if (arabic) "،" else ",", p.key, .8f, rowPx = rowPx) { commit(if (arabic) "،" else ",") })
-        controls.addView(toolButton(if (arabic) "مسافة" else "space", p.key, 3.2f, rowPx = rowPx) { commit(" ") })
+        controls.addView(toolButton(
+            if (arabic) "مسافة · اسحب ↔" else "space · swipe ↔", p.key, 3.2f, rowPx = rowPx,
+            onSwipe = { distance -> setLanguage(isArabic = distance > 0f) }
+        ) { commit(" ") })
         controls.addView(toolButton(if (arabic) "؟" else ".", p.key, .8f, rowPx = rowPx) { commit(if (arabic) "؟" else ".") })
         controls.addView(toolButton("⌫", p.key, 1.15f, rowPx = rowPx, repeat = true) { deleteOne() })
         controls.addView(toolButton("↵", p.accent, 1f, rowPx = rowPx) { sendEnter() })
@@ -207,8 +219,71 @@ class TypePasteIME : InputMethodService() {
 
     private fun prefs() = getSharedPreferences("typepaste_settings", Context.MODE_PRIVATE)
 
+    private fun setLanguage(isArabic: Boolean) {
+        if (arabic == isArabic) return
+        arabic = isArabic
+        shifted = false
+        rebuild()
+    }
+
+    /** A brief, deliberately low-intensity device vibration; falls back to Android key haptics. */
+    private fun performKeyFeedback(view: View) {
+        if (!prefs().getBoolean("haptic", true)) return
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+        try {
+            if (vibrator?.hasVibrator() == true) {
+                when {
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> vibrator.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK))
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.O -> vibrator.vibrate(VibrationEffect.createOneShot(10, 32))
+                    else -> {
+                        @Suppress("DEPRECATION")
+                        vibrator.vibrate(10)
+                    }
+                }
+            } else {
+                view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+            }
+        } catch (_: RuntimeException) {
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
+        }
+    }
+
+    /** Copies the selected text, or the surrounding editor text when there is no selection. */
+    private fun copyEditorText() {
+        if (isSensitiveField()) {
+            Toast.makeText(this, "النسخ معطّل في حقل كلمة المرور", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ic = currentInputConnection ?: return
+        val selected = ic.getSelectedText(0)?.toString()
+        val text = if (!selected.isNullOrEmpty()) selected else {
+            ic.getTextBeforeCursor(100_000, 0)?.toString().orEmpty() +
+                ic.getTextAfterCursor(100_000, 0)?.toString().orEmpty()
+        }
+        if (text.isEmpty()) {
+            Toast.makeText(this, "لا يوجد نص لنسخه", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Keyboard Pro", text))
+        Toast.makeText(this, "تم نسخ النص", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showEmojiPicker() {
+        val anchor = root ?: return
+        val popup = PopupMenu(this, anchor)
+        listOf("😀", "😂", "🥰", "😍", "😊", "😭", "😎", "🙏", "👍", "❤️", "🔥", "🎉", "✅", "✨", "🌹", "🤍")
+            .forEach { emoji -> popup.menu.add(emoji).setOnMenuItemClickListener { commit(emoji); true } }
+        popup.show()
+    }
+
     /** Character key: label sized in sp from row height, padding/margins in dp, never clips Arabic. */
-    private fun keyButton(label: String, p: Palette, rowPx: Int): Button =
+    private fun keyButton(label: String, p: KeyboardThemes.Palette, rowPx: Int): Button =
         toolButton(label, p.key, 1f, rowPx = rowPx, keyFont = true) { commit(label) }
 
     private fun toolButton(
@@ -219,6 +294,7 @@ class TypePasteIME : InputMethodService() {
         prominent: Boolean = false,
         keyFont: Boolean = false,
         repeat: Boolean = false,
+        onSwipe: ((Float) -> Unit)? = null,
         click: () -> Unit
     ): Button = Button(this).apply {
         text = label
@@ -234,11 +310,17 @@ class TypePasteIME : InputMethodService() {
         isAllCaps = false
         minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
         includeFontPadding = true          // never clip Arabic dots / diacritics
+        stateListAnimator = null           // keep touch feedback immediate, without delayed elevation animation
         setPadding(dp(1f), dp(1f), dp(1f), dp(1f))
         gravity = Gravity.CENTER
         background = GradientDrawable().apply {
             setColor(Color.parseColor(color))
-            cornerRadius = dpPx(if (landscape) 6f else 9f)
+            val keyRowDp = rowPx / resources.displayMetrics.density
+            cornerRadius = when (prefs().getInt("button_style", 1)) {
+                0 -> dpPx(keyRowDp * 0.46f) // soft capsule
+                2 -> dpPx(4f)                // compact square
+                else -> dpPx(if (landscape) 7f else 12f) // rounded
+            }
             setStroke(dp(0.7f).coerceAtLeast(1), Color.parseColor(if (prominent) color else "#33415555"))
         }
         isHapticFeedbackEnabled = true
@@ -247,12 +329,11 @@ class TypePasteIME : InputMethodService() {
             override fun run() { repeatFired = true; click(); postDelayed(this, 70) }
         }
         setOnClickListener {
-            animate().scaleX(.95f).scaleY(.94f).setDuration(55).withEndAction {
-                animate().scaleX(1f).scaleY(1f).setDuration(75).start()
+            animate().scaleX(.96f).scaleY(.96f).setDuration(38).withEndAction {
+                animate().scaleX(1f).scaleY(1f).setDuration(52).start()
             }.start()
-            if (prefs().getBoolean("haptic", true)) {
-                performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP)
-            }
+            performKeyFeedback(this)
+            if (prefs().getBoolean("key_sound", false)) playSoundEffect(SoundEffectConstants.CLICK)
             if (!repeatFired) click()
             repeatFired = false
         }
@@ -266,6 +347,34 @@ class TypePasteIME : InputMethodService() {
                     }
                 }
                 false
+            }
+        } else if (onSwipe != null) {
+            var startX = 0f
+            var startY = 0f
+            var swiped = false
+            setOnTouchListener { v, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { startX = event.x; startY = event.y; swiped = false; true }
+                    MotionEvent.ACTION_MOVE -> {
+                        val dx = event.x - startX
+                        val dy = event.y - startY
+                        if (kotlin.math.abs(dx) >= dp(36f) && kotlin.math.abs(dx) > kotlin.math.abs(dy)) swiped = true
+                        true
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        val dx = event.x - startX
+                        val dy = event.y - startY
+                        if (swiped || (kotlin.math.abs(dx) >= dp(36f) && kotlin.math.abs(dx) > kotlin.math.abs(dy))) {
+                            onSwipe.invoke(dx)
+                            performKeyFeedback(v)
+                        } else {
+                            v.performClick() // an ordinary tap still enters a space
+                        }
+                        true
+                    }
+                    MotionEvent.ACTION_CANCEL -> true
+                    else -> true
+                }
             }
         }
         setOnLongClickListener {
@@ -281,7 +390,7 @@ class TypePasteIME : InputMethodService() {
             }
         }
         layoutParams = LinearLayout.LayoutParams(0, -1, weight).apply {
-            setMargins(dp(if (landscape) 0.5f else 1f), 0, dp(if (landscape) 0.5f else 1f), 0)
+            setMargins(dp(if (landscape) 0.35f else 0.7f), 0, dp(if (landscape) 0.35f else 0.7f), 0)
         }
     }
 
@@ -329,7 +438,10 @@ class TypePasteIME : InputMethodService() {
             val button = TextView(this).apply {
                 text = suggestion; textSize = if (landscape) 10f else 12f
                 setTextColor(Color.parseColor(palette.text)); gravity = Gravity.CENTER
-                isSingleLine = true; setOnClickListener { replaceCurrentWord(currentWord, suggestion) }
+                isSingleLine = true; setOnClickListener {
+                    performKeyFeedback(this)
+                    replaceCurrentWord(currentWord, suggestion)
+                }
             }
             strip.addView(button, LinearLayout.LayoutParams(0, -1, 1f))
         }
@@ -382,7 +494,7 @@ class TypePasteIME : InputMethodService() {
 
     private fun licenseOrWarn(mode: Mode): LicenseManager.License? {
         val license = LicenseManager.cached(this) ?: run {
-            Toast.makeText(this, "افتح كيبورد برو وتحقق من الترخيص عبر الإنترنت", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "افتح كيبورد برو وأدخل ترخيصاً لهذا الجهاز", Toast.LENGTH_SHORT).show()
             return null
         }
         if (!license.allowsPackage(currentInputEditorInfo?.packageName)) {
@@ -393,29 +505,57 @@ class TypePasteIME : InputMethodService() {
         return license
     }
 
-    private fun insertClipboard(mode: Mode) {
-        val license = licenseOrWarn(mode) ?: return
+    /** Requests the target editor's own Paste action so it can consume HTML styling from the clipboard. */
+    private fun pasteFormattedClipboard() {
+        if (licenseOrWarn(Mode.FAST) == null) return
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+        if (!cm.hasPrimaryClip()) {
+            Toast.makeText(this, "انسخ النص المنسق من صفحة المحرر أولاً", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val ic = currentInputConnection ?: return
+        val handled = ic.performContextMenuAction(android.R.id.paste)
+        if (handled) {
+            Toast.makeText(this, "تم اللصق؛ يعتمد ظهور Arial والتنسيق على دعم التطبيق", Toast.LENGTH_SHORT).show()
+            updateCandidates()
+        } else {
+            Toast.makeText(this, "استخدم خيار «لصق» من قائمة التطبيق؛ هذا الحقل لا يدعم اللصق المنسق", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun insertClipboard(mode: Mode, plainOnly: Boolean = false) {
+        if (licenseOrWarn(mode) == null) return
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val copied = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()
+        val text = copied?.let { if (plainOnly) normalizePlainText(it) else it }
         if (text.isNullOrEmpty()) { Toast.makeText(this, "الحافظة فارغة", Toast.LENGTH_SHORT).show(); return }
-        if (text.length > license.maxChars) { Toast.makeText(this, "النص أطول من الحد المسموح", Toast.LENGTH_SHORT).show(); return }
         val ic = currentInputConnection ?: return
         stopTyping()
+        if (plainOnly) ic.finishComposingText()
         when (mode) {
-            Mode.FAST -> { ic.commitText(text, 1); Toast.makeText(this, "تم اللصق", Toast.LENGTH_SHORT).show() }
+            Mode.FAST -> {
+                ic.commitText(text, 1)
+                Toast.makeText(this, if (plainOnly) "تم اللصق كنص عادي" else "تم اللصق", Toast.LENGTH_SHORT).show()
+            }
             Mode.HUMAN -> typeGradually(ic, text, 1, 25, 85)
             Mode.SLOW -> typeGradually(ic, text, 4, 120, 200)
         }
     }
 
+    /** Preserve Arabic code points exactly; only convert platform line endings/NBSP. */
+    private fun normalizePlainText(source: String): String =
+        source.replace("\r\n", "\n").replace('\r', '\n').replace('\u00A0', ' ')
+
     private fun stopTyping() { typingTask?.let(handler::removeCallbacks); typingTask = null }
     private fun typeGradually(ic: InputConnection, text: String, chunk: Int, minDelay: Long, maxDelay: Long) {
+        // Work by Unicode code point, not UTF-16 code unit, so emoji/supplementary characters never split.
+        val codePoints = text.codePoints().toArray()
         var index = 0
         val task = object : Runnable {
             override fun run() {
-                if (index >= text.length) { typingTask = null; Toast.makeText(this@TypePasteIME, "اكتمل الإدراج", Toast.LENGTH_SHORT).show(); return }
-                val end = minOf(index + chunk, text.length)
-                ic.commitText(text.substring(index, end), 1)
+                if (index >= codePoints.size) { typingTask = null; Toast.makeText(this@TypePasteIME, "اكتمل الإدراج", Toast.LENGTH_SHORT).show(); return }
+                val end = minOf(index + chunk, codePoints.size)
+                ic.commitText(String(codePoints, index, end - index), 1)
                 index = end
                 handler.postDelayed(this, Random.nextLong(minDelay, maxDelay))
             }
@@ -430,9 +570,6 @@ class TypePasteIME : InputMethodService() {
         super.onStartInputView(info, restarting)
         rebuild()
         updateCandidates()
-        if (LicenseManager.refreshDue(this)) {
-            Thread({ LicenseManager.refresh(this) }, "typepaste-license-check").start()
-        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

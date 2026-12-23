@@ -11,12 +11,9 @@ android {
         applicationId "com.example.typepaste"
         minSdk 24
         targetSdk 34
-        versionCode 11
-        versionName "6.6"
-        buildConfigField "String", "SUPABASE_URL", "\"${project.findProperty('SUPABASE_URL') ?: 'https://YOUR_PROJECT.supabase.co'}\""
-        buildConfigField "String", "SUPABASE_ANON_KEY", "\"${project.findProperty('SUPABASE_ANON_KEY') ?: 'YOUR_ANON_KEY'}\""
+        versionCode 18
+        versionName "6.12-offline"
     }
-    buildFeatures { buildConfig true }
 
     buildTypes {
         release {
@@ -31,4 +28,7 @@ android {
 }
 
 dependencies {
+    // Offline Ed25519 license verification (same key as تطبيق التراخيص)
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.79'
+    testImplementation 'junit:junit:4.13.2'
 }

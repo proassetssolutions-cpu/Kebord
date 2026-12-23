@@ -5,9 +5,13 @@ on:
     branches: [ "**" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -19,15 +23,53 @@ jobs:
       - name: Geometry tests (6 screen profiles)
         run: python3 TypePaste_keyboard_android/tests/layout_profiles.py
 
+      - name: Keyboard + letter coverage tests
+        run: |
+          python3 TypePaste_keyboard_android/tests/keyboard_coverage.py
+          python3 TypePaste_keyboard_android/tests/letter_coverage.py
+
       - name: Grant execute permission
         run: chmod +x TypePaste_keyboard_android/gradlew
+
+      - name: Unit tests (license crypto)
+        working-directory: TypePaste_keyboard_android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest
+
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test-Reports
+          path: TypePaste_keyboard_android/app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Build APKs
         working-directory: TypePaste_keyboard_android
         run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
 
-      - name: Upload APKs
-        uses: actions/upload-artifact@v4
+      - name: Verify debug APK
+        id: verify
+        run: |
+          APK="TypePaste_keyboard_android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK" ]; then echo "::error::APK not found"; find TypePaste_keyboard_android/app/build/outputs -ls; exit 1; fi
+          ls -lh "$APK"; sha256sum "$APK"
+          cp "$APK" KeyboardPro-6.12.apk
+
+      - name: Upload APK as GitHub Release asset
+        uses: softprops/action-gh-release@v2
         with:
-          name: typepaste-apks
-          path: TypePaste_keyboard_android/app/build/outputs/apk/**/*.apk
+          tag_name: latest-debug
+          name: "كيبورد برو / Keyboard Pro (APK)"
+          body: "ملف APK جاهز للتثبيت — كيبورد برو6.12 بنظام تراخيص موحّد مع تطبيق التراخيص."
+          files: KeyboardPro-6.12.apk
+          prerelease: false
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: KeyboardPro-APK
+          path: TypePaste_keyboard_android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

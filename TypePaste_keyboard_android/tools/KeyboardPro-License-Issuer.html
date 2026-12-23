@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>إصدار ترخيص | كيبورد برو</title>
+<style>
+:root{--ink:#142b43;--muted:#607487;--teal:#108c86;--blue:#255f9e;--line:#dce6ef;--panel:#fff;--bg:#eef4f8;--good:#147a52;--bad:#b23d35;--shadow:0 20px 60px #122a4416}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 8% 0%,#d7f5ef 0,transparent 34%),radial-gradient(ellipse at 100% 5%,#dce9ff 0,transparent 32%),var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);padding:30px 16px 50px}
+.shell{max-width:850px;margin:auto}.top{display:flex;align-items:center;gap:16px;margin:4px 0 22px}.brand-icon{width:62px;height:62px;border-radius:19px;background:linear-gradient(145deg,#10213c,#163b5e);box-shadow:0 10px 24px #12304a35;display:grid;place-items:center;flex:none}.brand-icon svg{width:39px;height:39px}.brand h1{font-size:25px;margin:0 0 3px;letter-spacing:-.3px}.brand p{margin:0;color:var(--muted);font-size:14px}.offline{margin-right:auto;display:flex;align-items:center;gap:7px;color:#146a50;background:#e2f5ed;border:1px solid #c4ead9;border-radius:99px;padding:8px 12px;font-weight:700;font-size:12px;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#2ba574;box-shadow:0 0 0 4px #2ba57420}
+.card{background:var(--panel);border:1px solid #e5edf3;border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.card-head{padding:24px 26px 20px;border-bottom:1px solid #edf2f6;display:flex;justify-content:space-between;gap:20px;align-items:center}.card-head h2{font-size:19px;margin:0 0 5px}.card-head p{margin:0;color:var(--muted);font-size:13px;line-height:1.75}.pill{font-size:12px;color:#0a6d66;background:#e4f6f3;border:1px solid #caece8;border-radius:99px;padding:8px 12px;white-space:nowrap;font-weight:700}.body{padding:24px 26px 26px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:flex;flex-direction:column;gap:8px}.field.full{grid-column:1/-1}label{font-weight:750;font-size:14px}.hint{font-size:12px;color:var(--muted);line-height:1.65;margin-top:-3px}input[type=text]{width:100%;border:1px solid var(--line);background:#fbfdff;border-radius:12px;padding:13px 14px;font-size:15px;color:var(--ink);outline:none;transition:.2s}input[type=text]:focus{border-color:#57aaa5;box-shadow:0 0 0 3px #108c8618}.ltr{direction:ltr;text-align:left;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.2px}.keybox{border:1px dashed #9eb4c4;background:#f8fbfd;border-radius:14px;padding:14px;display:flex;align-items:center;gap:14px}.keymark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#e5f1f3;color:var(--teal);flex:none}.keycopy{min-width:0;flex:1}.keycopy strong{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.keycopy small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.filebtn{border:0;border-radius:10px;padding:10px 12px;background:#e8eef5;color:#254862;font-weight:750;font-size:12px;cursor:pointer;white-space:nowrap}.filebtn:hover{background:#dce8f1}.license-info{display:flex;align-items:flex-start;gap:11px;border:1px solid #ccebe1;background:#effaf6;border-radius:13px;padding:14px;margin-top:19px}.license-info svg{width:20px;height:20px;color:var(--good);flex:none;margin-top:1px}.license-info strong{font-size:13px}.license-info p{margin:4px 0 0;color:#4b6c62;font-size:12px;line-height:1.7}.actions{display:flex;gap:10px;margin-top:21px}.btn{border:0;border-radius:12px;padding:13px 18px;font-size:14px;font-weight:800;cursor:pointer;transition:.18s}.primary{color:white;background:linear-gradient(120deg,#127c77,#25659c);box-shadow:0 9px 18px #137f7730;flex:1}.primary:hover{filter:brightness(1.05);transform:translateY(-1px)}.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}.secondary{background:#edf2f6;color:#3f596f}.secondary:hover{background:#e1eaf0}.status{display:none;margin-top:15px;padding:12px 14px;border-radius:11px;font-size:13px;line-height:1.6}.status.show{display:block}.status.good{background:#eaf8f1;color:#176746;border:1px solid #ccebdc}.status.error{background:#fff0ee;color:#a13831;border:1px solid #f3d3cf}.output{display:none;margin-top:22px;border-top:1px solid #edf2f6;padding-top:21px}.output.show{display:block}.outhead{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}.outhead strong{font-size:14px}.outhead span{font-size:11px;color:var(--good);font-weight:700}.code{width:100%;min-height:96px;resize:vertical;border:1px solid #cbd9e4;border-radius:12px;background:#f7fafc;color:#1d354b;padding:13px;font-size:12px;line-height:1.7;overflow-wrap:anywhere;white-space:pre-wrap}.out-actions{display:flex;gap:9px;margin-top:10px}.out-actions .btn{flex:1}.foot{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.note{border:1px solid #dfe8ee;background:#ffffffa6;border-radius:13px;padding:13px 14px;color:var(--muted);font-size:11px;line-height:1.7}.note b{color:#34536a}.note.warn{border-color:#f0dfc2;background:#fffaf1;color:#79623e}.note.warn b{color:#765222}.fine{font-size:11px;color:#788a98;text-align:center;margin:20px 0 0}
+@media(max-width:650px){body{padding:18px 11px 30px}.top{gap:11px;flex-wrap:wrap}.brand-icon{width:52px;height:52px;border-radius:16px}.brand h1{font-size:21px}.brand p{font-size:12px}.offline{margin-right:0;margin-inline-start:auto}.card{border-radius:19px}.card-head,.body{padding:19px 16px}.card-head{align-items:flex-start;flex-direction:column;gap:10px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.filebtn{padding:9px}.foot{grid-template-columns:1fr}.actions .btn{padding-inline:12px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><rect x="5" y="8" width="38" height="31" rx="8" stroke="#48d5d0" stroke-width="2.2"/><path d="M11 16h4m4 0h4m4 0h4m4 0h3M11 23h4m4 0h4m4 0h4m4 0h3M12 30h4m4 0h14" stroke="#d9f6fb" stroke-width="2.5" stroke-linecap="round"/><path d="M30.5 28.5 34 32l6-7" stroke="#45d7c5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="brand"><h1>إصدار ترخيص كيبورد برو</h1><p>أداة محلية لإصدار رموز دائمة مرتبطة بجهاز واحد</p></div>
+    <div class="offline"><i class="dot"></i> تعمل دون إنترنت</div>
+  </header>
+  <section class="card">
+    <div class="card-head"><div><h2>إنشاء ترخيص جديد</h2><p>أدخل معرّف الجهاز الذي أرسله العميل، واختر مفتاح الإصدار الخاص. يتم التوقيع داخل متصفحك ولا تُرسل أي بيانات إلى الشبكة.</p></div><div class="pill">دائم · جهاز واحد</div></div>
+    <div class="body">
+      <div class="grid">
+        <div class="field full">
+          <label for="device">معرّف الجهاز</label>
+          <input id="device" class="ltr" type="text" autocomplete="off" spellcheck="false" placeholder="مثال: 86bac784-dd81-4f0d-b097-559f63664c8d">
+          <div class="hint">انسخه من شاشة تطبيق كيبورد برو عند العميل. الترخيص لن يعمل على جهاز بمعرّف مختلف.</div>
+        </div>
+        <div class="field">
+          <label for="customer">اسم العميل <span style="font-weight:400;color:#8091a0">(اختياري)</span></label>
+          <input id="customer" type="text" maxlength="120" autocomplete="off" placeholder="اسم أو مرجع داخلي">
+        </div>
+        <div class="field">
+          <label>مفتاح الإصدار الخاص</label>
+          <div class="keybox">
+            <div class="keymark"><svg width="21" height="21" viewBox="0 0 24 24" fill="none"><path d="M7 10V7a5 5 0 0 1 10 0v3m-11 0h12a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="15" r="1" fill="currentColor"/></svg></div>
+            <div class="keycopy"><strong id="key-name">لم يتم اختيار ملف المفتاح</strong><small id="key-state">المفتاح يبقى على جهاز المسؤول</small></div>
+            <label class="filebtn" for="key-file">اختيار PEM</label>
+            <input id="key-file" type="file" accept=".pem,.key,text/plain" hidden>
+          </div>
+          <div class="hint">اختر ملف <b>license-signing-private.pem</b>. لا تشاركه ولا ترفعه إلى الإنترنت.</div>
+        </div>
+      </div>
+      <div class="license-info"><svg viewBox="0 0 24 24" fill="none"><path d="m5 12 4.2 4.2L19 6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9.2" stroke="currentColor" stroke-width="1.7"/></svg><div><strong>نوع الترخيص: مدى الحياة</strong><p>لا يحتاج اتصالاً للتحقق. لا يمكن إيقافه أو إلغاؤه عن بُعد؛ إصدار بديل لجهاز آخر يتطلب معرّف ذلك الجهاز.</p></div></div>
+      <div class="actions"><button id="issue" class="btn primary" disabled>إنشاء الرمز الموقع</button><button id="reset" class="btn secondary" type="button">مسح الحقول</button></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <section id="output" class="output"><div class="outhead"><strong>رمز الترخيص</strong><span>✓ تم التحقق من توقيعه بالمفتاح العام للتطبيق</span></div><textarea id="code" class="code" readonly dir="ltr" spellcheck="false"></textarea><div class="out-actions"><button id="copy" class="btn primary" type="button">نسخ الرمز</button><button id="save" class="btn secondary" type="button">تنزيل ملف TXT</button></div></section>
+    </div>
+  </section>
+  <section class="foot"><div class="note"><b>خصوصية:</b> الأداة ملف HTML مستقل، بلا مكتبات أو اتصالات خارجية. المفتاح الخاص يُقرأ في الذاكرة لإصدار الرمز ولا يُحفظ في المتصفح.</div><div class="note warn"><b>حماية المفتاح:</b> أي شخص يحصل على المفتاح الخاص يستطيع إصدار تراخيص. احتفظ به في مكان آمن، ولا تضعه في حزمة APK أو حزمة العملاء.</div></section>
+  <p class="fine">كيبورد برو · أداة مسؤول محلية · رمز RSA موقّع · لا خادم</p>
+</main>
+<script>
+(() => {
+  'use strict';
+  const PUBLIC_KEY_DER_B64 = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6X3Alg+GduALPUSaTl0QJitbE2D4iyUEpUCKp8rTv6bgk74+ipQfCxCQn/QJhgJERFQ/SdMx7vooGnzGj6bS/TWoJwFj/RbOC/CshtaO6U6uD1QbhoTAUmeCYyu7pujbps+5fI2ey9gND06CZRAyoBU09lw9/NyTPXB8z+KggL3yZ6QQrHDTuII+5r0Nee+hIm1DUOG1GE+8fmlDb0Rk4de3rR4gfL65yJQjhIGqjgiFLGIlxYMsaFAH55d2aqzjo0UfUapd2m+pxq3/CV7J2k45BV/9daTC2jwsBbI4cN6de5X1mE1SZUPTPkA5GHmKqweaP4+QmwleSbV6qw6rSQIDAQAB';
+  const $ = id => document.getElementById(id);
+  let privateKey = null;
+  let currentCode = '';
+  const status = (text, kind='good') => { $('status').textContent=text; $('status').className='status show '+kind; };
+  const b64ToBytes = value => Uint8Array.from(atob(value.replace(/\s/g,'')), c => c.charCodeAt(0));
+  const bytesToB64Url = bytes => { let s=''; for (const b of bytes) s+=String.fromCharCode(b); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  function pemBytes(pem) {
+    const clean = pem.replace(/-----BEGIN PRIVATE KEY-----/g,'').replace(/-----END PRIVATE KEY-----/g,'').replace(/\s/g,'');
+    if (!clean || pem.includes('BEGIN RSA PRIVATE KEY')) throw new Error('المفتاح يجب أن يكون بصيغة PKCS#8: BEGIN PRIVATE KEY.');
+    return b64ToBytes(clean);
+  }
+  function uuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128;
+    const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+    return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+  }
+  function validateDevice(value) {
+    const id=value.trim().toLowerCase();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id) ? id : null;
+  }
+  async function checkReady() {
+    $('issue').disabled=!(privateKey && validateDevice($('device').value));
+  }
+  $('key-file').addEventListener('change', async e => {
+    privateKey=null; $('key-name').textContent='جارٍ قراءة المفتاح…'; $('key-state').textContent='يتم التحقق من مطابقته لهذا التطبيق'; $('output').classList.remove('show');
+    const file=e.target.files && e.target.files[0];
+    if (!file) { $('key-name').textContent='لم يتم اختيار ملف المفتاح'; $('key-state').textContent='المفتاح يبقى على جهاز المسؤول'; await checkReady(); return; }
+    try {
+      if (!crypto.subtle) throw new Error('متصفحك لا يتيح التشفير المحلي. جرّب Chrome أو Edge حديثاً.');
+      const pem=await file.text();
+      privateKey=await crypto.subtle.importKey('pkcs8',pemBytes(pem),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+      // Prove this private key belongs to the public key pinned in the app before enabling issuance.
+      const testBytes=new TextEncoder().encode('Keyboard Pro offline signing-key check');
+      const signature=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',privateKey,testBytes);
+      const publicKey=await crypto.subtle.importKey('spki',b64ToBytes(PUBLIC_KEY_DER_B64),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+      const matches=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',publicKey,signature,testBytes);
+      if (!matches) { privateKey=null; throw new Error('هذا المفتاح لا يطابق نسخة كيبورد برو.'); }
+      $('key-name').textContent=file.name; $('key-state').textContent='✓ المفتاح مطابق — لم يُحفظ أو يُرسل';
+      status('تم تحميل المفتاح والتحقق منه محلياً. يمكنك الآن إصدار الترخيص.','good');
+    } catch(err) { privateKey=null; $('key-name').textContent='تعذر اعتماد المفتاح'; $('key-state').textContent='لم يتم حفظ الملف أو إرساله'; status(err.message || 'ملف المفتاح غير صالح.','error'); }
+    await checkReady();
+  });
+  $('device').addEventListener('input',checkReady);
+  $('issue').addEventListener('click',async () => {
+    const deviceId=validateDevice($('device').value);
+    if (!deviceId || !privateKey) return;
+    $('issue').disabled=true; $('output').classList.remove('show'); status('جارٍ إنشاء الرمز والتحقق منه على هذا الجهاز…','good');
+    try {
+      // Match Python's ensure_ascii=False, compact JSON, and sort_keys=True exactly.
+      const fields={
+        allowClipboard:true,
+        allowedPackages:['*'],
+        deviceId,
+        expiresAt:null,
+        issuedAt:new Date().toISOString().replace(/\.\d{3}Z$/,'Z'),
+        issuedTo:$('customer').value.trim(),
+        licenseId:uuid(),
+        maxChars:0,
+        modes:['FAST','HUMAN','SLOW'],
+        product:'typepaste-android-v1',
+        version:1
+      };
+      const payload=JSON.stringify(Object.fromEntries(Object.entries(fields).sort(([a],[b])=>a<b?-1:a>b?1:0)));
+      const payloadBytes=new TextEncoder().encode(payload);
+      const signature=new Uint8Array(await crypto.subtle.sign('RSASSA-PKCS1-v1_5',privateKey,payloadBytes));
+      const publicKey=await crypto.subtle.importKey('spki',b64ToBytes(PUBLIC_KEY_DER_B64),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+      if (!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',publicKey,signature,payloadBytes)) throw new Error('فشل التحقق الداخلي من التوقيع.');
+      currentCode='TP1.'+bytesToB64Url(payloadBytes)+'.'+bytesToB64Url(signature);
+      $('code').value=currentCode; $('output').classList.add('show'); status('تم إنشاء ترخيص دائم مربوط بالجهاز والتحقق من توقيعه.','good');
+      $('output').scrollIntoView({behavior:'smooth',block:'nearest'});
+    } catch(err) { status(err.message || 'تعذر إنشاء الرمز.','error'); }
+    await checkReady();
+  });
+  $('copy').addEventListener('click',async () => {
+    if (!currentCode) return;
+    try { await navigator.clipboard.writeText(currentCode); }
+    catch { $('code').focus(); $('code').select(); document.execCommand('copy'); }
+    status('نُسخ الرمز. أرسله للعميل دون تغيير أي حرف.','good');
+  });
+  $('save').addEventListener('click',() => {
+    if (!currentCode) return;
+    const blob=new Blob([currentCode+'\n'],{type:'text/plain;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Keyboard-Pro-License.txt'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('reset').addEventListener('click',() => {
+    $('device').value=''; $('customer').value=''; $('key-file').value=''; privateKey=null; currentCode=''; $('key-name').textContent='لم يتم اختيار ملف المفتاح'; $('key-state').textContent='المفتاح يبقى على جهاز المسؤول'; $('output').classList.remove('show'); $('status').className='status'; checkReady();
+  });
+  if (!window.crypto || !crypto.subtle) status('التشفير المحلي غير متاح. افتح هذه الصفحة في Chrome أو Edge حديثاً؛ لا تتطلب الأداة اتصالاً بالإنترنت.','error');
+})();
+</script>
+</body>
+</html>
