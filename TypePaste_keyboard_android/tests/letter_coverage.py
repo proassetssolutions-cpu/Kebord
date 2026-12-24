@@ -1,6 +1,9 @@
 """Every Arabic letter must be reachable: either a visible key or a long-press alternative."""
 import re
-src = open('app/src/main/java/com/example/typepaste/TypePasteIME.kt', encoding='utf-8').read()
+from pathlib import Path
+
+base = Path(__file__).resolve().parents[1]
+src = (base / 'app/src/main/java/com/example/typepaste/TypePasteIME.kt').read_text(encoding='utf-8')
 rows = re.findall(r'listOf\((.*?)\)\n', src)
 visible = set()
 for chunk in re.findall(r'"ضصثقفغعهخحجد"|"شسيبلاتنمكط"|listOf\("ئ".*?\)', src):
