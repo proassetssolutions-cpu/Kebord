@@ -14,6 +14,7 @@ import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -284,7 +285,27 @@ class TypePasteIME : InputMethodService() {
 
     /** Character key: label sized in sp from row height, padding/margins in dp, never clips Arabic. */
     private fun keyButton(label: String, p: KeyboardThemes.Palette, rowPx: Int): Button =
-        toolButton(label, p.key, 1f, rowPx = rowPx, keyFont = true) { commit(label) }
+        toolButton(label, p.key, 1f, rowPx = rowPx, keyFont = true) { commit(label) }.apply {
+            // Never show "…" on narrow screens or large font settings: one line, no ellipsis,
+            // and shrink the glyph until it fits the key width (original size kept in tag).
+            maxLines = 1
+            isSingleLine = true
+            ellipsize = null
+            addOnLayoutChangeListener { v, l, _, r, _, _, _, _, _ ->
+                val b = v as Button
+                val original = (b.tag as? Float) ?: b.textSize.also { b.tag = it }
+                val avail = (r - l - b.paddingLeft - b.paddingRight).toFloat()
+                if (avail <= 0f) return@addOnLayoutChangeListener
+                val minPx = 7f * resources.displayMetrics.scaledDensity
+                var size = original
+                b.paint.textSize = size
+                while (size > minPx && b.paint.measureText(label) > avail) {
+                    size -= 0.5f
+                    b.paint.textSize = size
+                }
+                if (size != b.textSize) b.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+            }
+        }
 
     private fun toolButton(
         label: String,
