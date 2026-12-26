@@ -57,6 +57,8 @@ object LicenseManager {
 
     /** Re-checks the stored activation locally whenever the app opens. */
     fun refresh(context: Context): Result<License> = runCatching {
+        // Free edition (BuildConfig.FREE_EDITION): no activation required, fully permissive.
+        if (BuildConfig.FREE_EDITION) return@runCatching perpetual(context)
         if (!com.example.license.LicenseManager.isActivated(context)) {
             throw IllegalStateException("لا يوجد ترخيص محفوظ على هذا الجهاز")
         }

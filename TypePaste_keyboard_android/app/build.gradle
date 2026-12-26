@@ -3,16 +3,25 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+// Free edition: build with -PfreeEdition=true. Separate applicationId so it installs beside the paid app.
+def freeEdition = project.hasProperty('freeEdition') && project.property('freeEdition').toString() == 'true'
+
 android {
     namespace 'com.example.typepaste'
     compileSdk 34
 
+    buildFeatures { buildConfig true }
+
     defaultConfig {
-        applicationId "com.example.typepaste"
+        applicationId freeEdition ? "com.example.typepaste.free" : "com.example.typepaste"
         minSdk 24
         targetSdk 34
         versionCode 18
-        versionName "6.12-offline"
+        versionName freeEdition ? "6.12-free" : "6.12-offline"
+        buildConfigField 'boolean', 'FREE_EDITION', freeEdition ? 'true' : 'false'
+        if (freeEdition) {
+            resValue 'string', 'app_name', 'كيبورد برو مجاني'
+        }
     }
 
     buildTypes {

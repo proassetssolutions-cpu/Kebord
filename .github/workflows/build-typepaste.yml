@@ -56,13 +56,26 @@ jobs:
           ls -lh "$APK"; sha256sum "$APK"
           cp "$APK" KeyboardPro-6.12.apk
 
+      - name: Build FREE edition APK
+        working-directory: TypePaste_keyboard_android
+        run: ./gradlew --no-daemon :app:assembleDebug -PfreeEdition=true
+
+      - name: Verify free APK
+        run: |
+          APK="TypePaste_keyboard_android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK" ]; then echo "::error::free APK not found"; exit 1; fi
+          ls -lh "$APK"; sha256sum "$APK"
+          cp "$APK" KeyboardPro-Free-6.12.apk
+
       - name: Upload APK as GitHub Release asset
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-debug
           name: "كيبورد برو / Keyboard Pro (APK)"
-          body: "ملف APK جاهز للتثبيت — كيبورد برو6.12 بنظام تراخيص موحّد مع تطبيق التراخيص."
-          files: KeyboardPro-6.12.apk
+          body: "ملفات APK جاهزة للتثبيت: KeyboardPro-6.12.apk (مدفوع بالترخيص) و KeyboardPro-Free-6.12.apk (مجانية بالكامل)."
+          files: |
+            KeyboardPro-6.12.apk
+            KeyboardPro-Free-6.12.apk
           prerelease: false
 
       - name: Upload Debug APK Artifact
@@ -70,6 +83,8 @@ jobs:
         continue-on-error: true
         with:
           name: KeyboardPro-APK
-          path: TypePaste_keyboard_android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            KeyboardPro-6.12.apk
+            KeyboardPro-Free-6.12.apk
           if-no-files-found: error
           retention-days: 30
